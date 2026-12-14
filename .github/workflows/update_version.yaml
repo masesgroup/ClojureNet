@@ -1,0 +1,38 @@
+name: Change version
+
+on:
+  workflow_dispatch:
+    inputs:
+      CurrentVersion:
+        description: 'The current version'
+        required: true
+        type: string
+      NewVersion:
+        description: 'The new version'
+        required: true
+        type: string
+
+jobs:
+  update_version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: '1'
+          
+      - name: Update version in POM files
+        run: |
+          sed -i 's|<version>${{ inputs.CurrentVersion }}</version>|<version>${{ inputs.NewVersion }}</version>|g' src/jvm/pom_*.xml
+          
+      - name: Request a PR to commit changes
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: update-version-${{ github.run_number }}
+          add-paths: src/jvm/pom_*.xml
+          commit-message: Update version from ${{ inputs.CurrentVersion }} to ${{ inputs.NewVersion }}
+          title: Update version from ${{ inputs.CurrentVersion }} to ${{ inputs.NewVersion }}
+          body: Automated version bump from ${{ inputs.CurrentVersion }} to ${{ inputs.NewVersion }}
+          reviewers: masesdevelopers
+          assignees: masesdevelopers
+          labels: enhancement, java, clojure, ClojureNet
+          delete-branch: true

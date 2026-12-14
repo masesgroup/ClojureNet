@@ -1,0 +1,62 @@
+# -----------------------------------------------------------------------------
+# List of the JVM tests run by run_jvm_tests.py (java, scala, kotlin, clojure)
+#
+# One line = one test:  [filters] class [arguments]
+#   - the order of the lines is the order of execution
+#   - empty lines and everything after '#' are ignored
+#   - [filters] is optional: comma-separated list, ALL terms must be true;
+#     a leading '!' negates a term.
+#       language tags: java, scala, kotlin, clojure
+#       OS tags:       windows, linux, macos
+#     An unknown tag (e.g. a typo) fails the step, so no test is ever
+#     silently skipped.
+#
+# Examples:
+#   generics.Foo                      -> all languages, all operating systems
+#   [java] generics.Bar               -> Java only
+#   [java,!windows] nettest.X -a b    -> Java on Linux and macOS
+# -----------------------------------------------------------------------------
+
+# --- generics ----------------------------------------------------------------
+generics.GenericAlternateEqualityComparerIsReflected -preparedefaultrtandrun
+generics.GenericCastToGenericTypes -preparedefaultrtandrun
+generics.GenericConstructedEventHandlerTypeIsResolved -preparedefaultrtandrun
+generics.GenericClosedEventHandlerTypeIsResolved -preparedefaultrtandrun
+generics.GenericClosedTypeArgumentsAreResolved -preparedefaultrtandrun
+generics.GenericInheritedInterfaceMethodsAreConsistent -preparedefaultrtandrun
+generics.GenericExceptionTypeArgumentStaysRaw -preparedefaultrtandrun
+generics.GenericRefStructTypesAreNotExported -preparedefaultrtandrun
+generics.GenericConstructedReturnTypeIsResolved -preparedefaultrtandrun
+generics.GenericNestedConstructedArgumentsAreResolved -preparedefaultrtandrun
+generics.GenericConstructedPropertyTypeIsResolved -preparedefaultrtandrun
+generics.GenericConstructedParameterTypeInConstructor -preparedefaultrtandrun
+generics.GenericConstructedParameterTypeIsResolved -preparedefaultrtandrun
+generics.AnonymousSubclassConstruction -preparedefaultrtandrun
+generics.EqualsGenericRenameOnEqualityComparer -preparedefaultrtandrun
+generics.GenericCollectionAddAndGet -preparedefaultrtandrun
+generics.GenericComparisonDelegateSortsAList -preparedefaultrtandrun
+generics.GenericDictionaryWithTwoTypeArguments -preparedefaultrtandrun
+generics.GenericExceptionExposesBoundType -preparedefaultrtandrun
+generics.MissingAnonymousSubclassFails -preparedefaultrtandrun
+generics.RemoveByKeyRenameOnKeyedCollection -preparedefaultrtandrun
+
+# --- hierarchy / mscorlib ----------------------------------------------------
+hierarchy.HelloHierarchy -preparedefaultrtandrun
+hierarchy.HelloInterfaces -preparedefaultrtandrun
+mscorlib.HelloLock -preparedefaultrtandrun
+mscorlib.HelloNET -preparedefaultrtandrun
+mscorlib.HelloNETEvent -preparedefaultrtandrun
+mscorlib.HelloIterator -preparedefaultrtandrun
+
+# --- nettest: Java on Linux/macOS needs '-server 127.0.0.1' ------------------
+[java,windows]  nettest.HelloNETSocket -preparedefaultrtandrun
+[java,!windows] nettest.HelloNETSocket -server 127.0.0.1 -preparedefaultrtandrun
+[!java]         nettest.HelloNETSocket -preparedefaultrtandrun
+
+[java,windows]  nettest.HelloNETSocket -async -preparedefaultrtandrun
+[java,!windows] nettest.HelloNETSocket -async -server 127.0.0.1 -preparedefaultrtandrun
+[!java]         nettest.HelloNETSocket -async -preparedefaultrtandrun
+
+# --- refout ------------------------------------------------------------------
+refout.HelloRefOutBase -preparedefaultrtandrun
+refout.HelloRefOut -preparedefaultrtandrun

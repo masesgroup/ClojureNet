@@ -1,0 +1,140 @@
+name: CI_PULLREQUEST
+
+on:
+  pull_request:
+    branches: [ master ]
+    paths-ignore:
+      - 'docs/**'
+      - 'src/documentation/**'
+
+env:
+  JCOBRIDGE_SCOPEDON: ClojureNet|1.0.0
+  JCOBRIDGE_LicensePath: ${{ secrets.JCOBRIDGE_ENCODED_2_6_10 }}
+
+jobs:
+  check:
+    name: Check changed files
+    outputs:
+      run_job: ${{ steps.check_files.outputs.run_job }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: get_changed_files
+        uses: masesgroup/retrieve-changed-files@v4
+        with:
+          format: 'csv'
+
+      - id: check_files
+        run: |
+          mapfile -d ',' -t added_modified_files < <(printf '%s,' '${{ steps.get_changed_files.outputs.added_modified }}')
+          for added_modified_file in "${added_modified_files[@]}"; do
+              if [[ $added_modified_file == ".github/workflows/pullrequests.yaml"* ]]; then
+                echo "$added_modified_file is under '.github/workflows'."
+                echo "run_job=true" >> $GITHUB_OUTPUT
+                break
+              fi
+              if [[ $added_modified_file == ".github/workflows/run_jvm_tests.py" || $added_modified_file == ".github/workflows/jvm_tests.list" ]]; then
+                echo "$added_modified_file is a test runner file."
+                echo "run_job=true" >> $GITHUB_OUTPUT
+                break
+              fi
+              if [[ $added_modified_file == "src/jvm/"* ]]; then
+                echo "$added_modified_file is under 'src/jvm/'."
+                echo "run_job=true" >> $GITHUB_OUTPUT
+                break
+              fi
+              if [[ $added_modified_file == "tests/jvm/"* ]]; then
+                echo "$added_modified_file is under 'tests/jvm/'."
+                echo "run_job=true" >> $GITHUB_OUTPUT
+                break
+              fi
+          done
+
+  build_matrix:
+    needs: check
+    if: needs.check.outputs.run_job == 'true'
+    runs-on: windows-2022
+
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [ 'net462', 'net10.0', 'net11.0' ]
+
+    steps:
+      - name: Support long paths
+        run: git config --system core.longpaths true
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: '1'
+
+      - uses: actions/setup-dotnet@v6
+        if: matrix.framework == 'net10.0'
+        with:
+          dotnet-version: '10.x'
+
+      - uses: actions/setup-dotnet@v6
+        if: matrix.framework == 'net11.0'
+        with:
+          dotnet-version: '11.x'
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '8'
+          cache: 'maven'
+
+      - name: Install Official Clojure CLI (Windows)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/clojure/brew-install/releases/latest/download/win-install.ps1" -OutFile "win-install.ps1"
+          .\win-install.ps1 -Prefix "C:\Program Files\WindowsPowerShell\Modules"
+
+      - name: Prepare JCOBridge CoreCLRVersion (net10.0)
+        if: matrix.framework == 'net10.0'
+        shell: bash
+        run: echo "JCOBRIDGE_CoreCLRVersion=10" >> $GITHUB_ENV
+
+      - name: Prepare JCOBridge CoreCLRVersion (net11.0)
+        if: matrix.framework == 'net11.0'
+        shell: bash
+        run: echo "JCOBRIDGE_CoreCLRVersion=11" >> $GITHUB_ENV
+
+      - name: Verify Package Build (${{ matrix.framework }})
+        working-directory: src/jvm
+        shell: pwsh
+        run: clj -T:build package-jars :framework '"${{ matrix.framework }}"'
+
+      - name: Compile and Run Clojure Tests (${{ matrix.framework }})
+        working-directory: src/jvm
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/test-classes | Out-Null
+          $srcRoot = (Resolve-Path clojure).Path
+          $testRoot = (Resolve-Path ../../tests/jvm).Path
+          
+          $srcNamespaces = @(Get-ChildItem $srcRoot -Filter *.clj -Recurse | ForEach-Object {
+              $_.FullName.Substring($srcRoot.Length + 1) -replace '\.clj$','' -replace '[\\/]','.'
+          })
+          $testNamespaces = @(Get-ChildItem $testRoot -Filter *.clj -Recurse | ForEach-Object {
+              $_.FullName.Substring($testRoot.Length + 1) -replace '\.clj$','' -replace '[\\/]','.'
+          })
+          
+          $allNamespaces = $srcNamespaces + $testNamespaces
+          Write-Host "AOT Compiling: $($allNamespaces -join ' ')"
+          
+          # the runtime embedded in the JCOReflector jar is extracted into ./runtime (JCOBridge.jar and the native libraries)
+          $cpBase = clj -Spath -M:${{ matrix.framework }}
+          $jcoreflector = ($cpBase -split ';' | Where-Object { $_ -match 'jcoreflector_' } | Select-Object -First 1)
+          $rtDir = (& java -cp $jcoreflector org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $rtDir) { throw "Failed JCOReflector -preparedefaultrt (exit=$LASTEXITCODE, output='$rtDir')" }
+          $cp = "$cpBase;$testRoot;$(Join-Path $rtDir 'JCOBridge.jar')"
+          java -cp "$cp;target/test-classes" "-Dclojure.compile.path=target/test-classes" clojure.lang.Compile @allNamespaces
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          if ($testNamespaces.Count -eq 0) { Write-Host "No tests found"; exit 0 }
+
+          # tests are the classes listed in .github/workflows/jvm_tests.list (see run_jvm_tests.py)
+          $env:TESTS_LANG = "clojure"
+          $env:TESTS_RUNNER = "java -cp `"$cp;target/test-classes`""
+          python ../../.github/workflows/run_jvm_tests.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

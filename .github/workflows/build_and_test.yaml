@@ -1,0 +1,463 @@
+name: Build and test
+
+on:
+  push:
+    branches: '**'
+    paths-ignore:
+      - 'docs/**'
+      - 'src/documentation/**'
+  pull_request:
+    branches: [ master ]
+    paths-ignore:
+      - 'docs/**'
+      - 'src/documentation/**'
+  workflow_dispatch:
+    inputs:
+      ExecuteOnMoreOSes:
+        description: 'Executes tests on more OSes'
+        required: false
+        default: false
+        type: boolean
+      ExecuteOnLargerJDKVendorSet:
+        description: 'Executes tests on more JDK vendors'
+        required: false
+        default: false
+        type: boolean
+      ExecuteOnLargerJDKVersionSet:
+        description: 'Executes tests on more JDK versions'
+        required: false
+        default: false
+        type: boolean
+      EnableLinuxTests:
+        description: 'Enable tests on Linux'
+        required: false
+        default: true
+        type: boolean
+      EnableWindowsTests:
+        description: 'Enable tests on Windows'
+        required: false
+        default: false
+        type: boolean
+      EnableMacOSTests:
+        description: 'Enable tests on MacOS'
+        required: false
+        default: false
+        type: boolean
+      ForceExecution:
+        description: 'Force execution of workflow'
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    - cron: "0 4 * * 6"
+
+env:
+  JCOBRIDGE_SCOPEDON: ClojureNet|1.0.0
+  JCOBRIDGE_LicensePath: ${{ secrets.JCOBRIDGE_ENCODED_2_6_10 }}
+
+jobs:
+  check:
+    if: ${{ github.repository_owner == 'masesgroup' || (github.repository_owner != 'masesgroup' && github.ref_name != 'master') }}
+    name: Check changed files
+    outputs:
+      run_job: ${{ steps.check_files.outputs.run_job || steps.force_execute.outputs.run_job }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Force check on true
+        id: force_execute
+        if: ${{ github.event_name != 'push' && github.event_name != 'pull_request' }}
+        run: echo "run_job=true" >> $GITHUB_OUTPUT
+
+      - name: Create modified file list
+        if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+        id: get_changed_files
+        uses: masesgroup/retrieve-changed-files@v4
+        with:
+          format: 'csv'
+
+      - name: Check modified file list
+        if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+        id: check_files
+        run: |
+          mapfile -d ',' -t added_modified_files < <(printf '%s,' '${{ steps.get_changed_files.outputs.added_modified }}')
+          for added_modified_file in "${added_modified_files[@]}"; do
+              if [[ $added_modified_file == ".github/workflows/build_and_test.yaml"* ]]; then
+                echo "run_job=true" >> $GITHUB_OUTPUT
+                break
+              fi
+              if [[ $added_modified_file == ".github/workflows/run_jvm_tests.py" || $added_modified_file == ".github/workflows/jvm_tests.list" ]]; then
+                echo "run_job=true" >> $GITHUB_OUTPUT
+                break
+              fi
+              if [[ $added_modified_file == "src/jvm/"* || $added_modified_file == "tests/jvm/"* ]]; then
+                echo "run_job=true" >> $GITHUB_OUTPUT
+                break
+              fi
+          done
+
+  prepare_matrix_data:
+    needs: check
+    if: needs.check.outputs.run_job == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      run_linux: ${{ steps.set-flags.outputs.run_linux }}
+      run_windows: ${{ steps.set-flags.outputs.run_windows }}
+      run_macos: ${{ steps.set-flags.outputs.run_macos }}
+      matrix_jdk_vendor: ${{ steps.set-jdk-vendor.outputs.matrix_jdk_vendor }}
+      matrix_jdk_version: ${{ steps.set-jdk-version.outputs.matrix_jdk_version }}
+      matrix_win_os: ${{ steps.set-matrix-os.outputs.matrix_win }}
+      matrix_linux_os: ${{ steps.set-matrix-os.outputs.matrix_linux }}
+      matrix_mac_os: ${{ steps.set-matrix-os.outputs.matrix_mac }}
+    steps:
+      - id: set-flags
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "run_linux=${{ inputs.EnableLinuxTests }}" >> $GITHUB_OUTPUT
+            echo "run_windows=${{ inputs.EnableWindowsTests }}" >> $GITHUB_OUTPUT
+            echo "run_macos=${{ inputs.EnableMacOSTests }}" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "run_linux=true" >> $GITHUB_OUTPUT
+            echo "run_windows=true" >> $GITHUB_OUTPUT
+            echo "run_macos=false" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref_name }}" == "master" || "${{ github.event_name }}" == "schedule" ]]; then
+            echo "run_linux=true" >> $GITHUB_OUTPUT
+            echo "run_windows=true" >> $GITHUB_OUTPUT
+            echo "run_macos=${{ github.event_name == 'schedule' }}" >> $GITHUB_OUTPUT
+          else
+            echo "run_linux=true" >> $GITHUB_OUTPUT
+            echo "run_windows=false" >> $GITHUB_OUTPUT
+            echo "run_macos=false" >> $GITHUB_OUTPUT
+          fi
+
+      - id: set-jdk-vendor
+        run: |
+          if [[ "${{ inputs.ExecuteOnLargerJDKVendorSet }}" == "true" || ("${{ github.event_name }}" != "workflow_dispatch" && "${{ github.event_name }}" != "pull_request" && ("${{ github.ref_name }}" == "master" || "${{ github.event_name }}" == "schedule")) ]]; then
+            echo "matrix_jdk_vendor=['temurin', 'zulu', 'microsoft', 'corretto', 'oracle']" >> $GITHUB_OUTPUT
+          else
+            echo "matrix_jdk_vendor=['temurin']" >> $GITHUB_OUTPUT
+          fi
+
+      - id: set-jdk-version
+        run: |
+          if [[ "${{ inputs.ExecuteOnLargerJDKVersionSet }}" == "true" || ("${{ github.event_name }}" != "workflow_dispatch" && "${{ github.event_name }}" != "pull_request" && ("${{ github.ref_name }}" == "master" || "${{ github.event_name }}" == "schedule")) ]]; then
+            echo "matrix_jdk_version=['8', '11', '17', '21', '25']" >> $GITHUB_OUTPUT
+          else
+            echo "matrix_jdk_version=['17', '21', '25']" >> $GITHUB_OUTPUT
+          fi
+
+      - id: set-matrix-os
+        run: |
+          if [[ "${{ inputs.ExecuteOnMoreOSes }}" == "true" || "${{ github.event_name }}" == "schedule" ]]; then
+            echo "matrix_win=['windows-2022', 'windows-2025', 'windows-11-arm']" >> $GITHUB_OUTPUT
+            echo "matrix_linux=['ubuntu-22.04', 'ubuntu-22.04-arm', 'ubuntu-24.04', 'ubuntu-24.04-arm']" >> $GITHUB_OUTPUT
+            echo "matrix_mac=['macos-15', 'macos-15-intel', 'macos-26']" >> $GITHUB_OUTPUT
+          else
+            echo "matrix_win=['windows-2025']" >> $GITHUB_OUTPUT
+            echo "matrix_linux=['ubuntu-24.04']" >> $GITHUB_OUTPUT
+            echo "matrix_mac=['macos-15']" >> $GITHUB_OUTPUT
+          fi
+
+  # ======================== WINDOWS BUILD & TEST ========================
+  build_and_test_windows:
+    if: needs.prepare_matrix_data.outputs.run_windows == 'true'
+    needs: [ prepare_matrix_data ]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.prepare_matrix_data.outputs.matrix_win_os) }}
+        framework: [ 'net462', 'net10.0', 'net11.0' ]
+        jdk_vendor: ${{ fromJSON(needs.prepare_matrix_data.outputs.matrix_jdk_vendor) }}
+        jdk_version: ${{ fromJSON(needs.prepare_matrix_data.outputs.matrix_jdk_version) }}
+        exclude:
+          - os: windows-11-arm
+            framework: net462
+          - os: windows-11-arm
+            jdk_version: 8
+          - os: windows-11-arm
+            jdk_version: 11
+          - os: windows-11-arm
+            jdk_version: 17
+          - os: windows-11-arm
+            jdk_vendor: corretto
+            jdk_version: 21
+          - os: windows-11-arm
+            jdk_vendor: corretto
+            jdk_version: 25
+          - os: windows-11-arm
+            jdk_vendor: oracle
+            jdk_version: 21
+          - os: windows-11-arm
+            jdk_vendor: oracle
+            jdk_version: 25
+          - os: windows-11-arm
+            jdk_vendor: temurin
+            jdk_version: 25
+          - jdk_vendor: microsoft
+            jdk_version: 8
+          - jdk_vendor: oracle
+            jdk_version: 8
+          - jdk_vendor: oracle
+            jdk_version: 11
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Support long paths
+        run: git config --system core.longpaths true
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: '1'
+
+      - uses: actions/setup-dotnet@v6
+        if: matrix.framework == 'net10.0'
+        with:
+          dotnet-version: '10.x'
+
+      - uses: actions/setup-dotnet@v6
+        if: matrix.framework == 'net11.0'
+        with:
+          dotnet-version: '11.x'
+
+      - name: Install zstandard on ARM
+        if: ${{ matrix.os == 'windows-11-arm' }}
+        run: choco install zstandard
+
+      - name: Set up JDK distribution
+        uses: actions/setup-java@v6
+        with:
+          distribution: ${{ matrix.jdk_vendor }}
+          java-version: ${{ matrix.jdk_version }}
+          cache: 'maven'
+
+      - name: Install Official Clojure CLI (Windows)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/clojure/brew-install/releases/latest/download/win-install.ps1" -OutFile "win-install.ps1"
+          .\win-install.ps1 -Prefix "C:\Program Files\WindowsPowerShell\Modules"
+
+      - name: Prepare JCOBridge CoreCLRVersion
+        if: matrix.framework != 'net462'
+        shell: bash
+        run: |
+          if [[ "${{ matrix.framework }}" == "net10.0" ]]; then echo "JCOBRIDGE_CoreCLRVersion=10" >> $GITHUB_ENV; fi
+          if [[ "${{ matrix.framework }}" == "net11.0" ]]; then echo "JCOBRIDGE_CoreCLRVersion=11" >> $GITHUB_ENV; fi
+
+      - name: Verify Package Build (${{ matrix.framework }})
+        working-directory: src/jvm
+        shell: pwsh
+        run: clj -T:build package-jars :framework '"${{ matrix.framework }}"'
+
+      - name: Compile and Run Clojure Tests (Windows)
+        working-directory: src/jvm
+        shell: pwsh
+        continue-on-error: ${{ inputs.ForceExecution == true || matrix.framework == 'net462' }}
+        run: |
+          New-Item -ItemType Directory -Force target/test-classes | Out-Null
+          $srcRoot = (Resolve-Path clojure).Path
+          $testRoot = (Resolve-Path ../../tests/jvm).Path
+
+          $srcNamespaces = @(Get-ChildItem $srcRoot -Filter *.clj -Recurse | ForEach-Object {
+              $_.FullName.Substring($srcRoot.Length + 1) -replace '\.clj$','' -replace '[\\/]','.'
+          })
+          $testNamespaces = @(Get-ChildItem $testRoot -Filter *.clj -Recurse | ForEach-Object {
+              $_.FullName.Substring($testRoot.Length + 1) -replace '\.clj$','' -replace '[\\/]','.'
+          })
+
+          $allNamespaces = $srcNamespaces + $testNamespaces
+          Write-Host "AOT Compiling: $($allNamespaces -join ' ')"
+
+          # the runtime embedded in the JCOReflector jar is extracted into ./runtime (JCOBridge.jar and the native libraries)
+          $cpBase = clj -Spath -M:${{ matrix.framework }}
+          $jcoreflector = ($cpBase -split ';' | Where-Object { $_ -match 'jcoreflector_' } | Select-Object -First 1)
+          $rtDir = (& java -cp $jcoreflector org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $rtDir) { throw "Failed JCOReflector -preparedefaultrt (exit=$LASTEXITCODE, output='$rtDir')" }
+          $cp = "$cpBase;$testRoot;$(Join-Path $rtDir 'JCOBridge.jar')"
+          java -cp "$cp;target/test-classes" "-Dclojure.compile.path=target/test-classes" clojure.lang.Compile @allNamespaces
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          if ($testNamespaces.Count -eq 0) { Write-Host "No tests found"; exit 0 }
+
+          # tests are the classes listed in .github/workflows/jvm_tests.list (see run_jvm_tests.py)
+          $env:TESTS_LANG = "clojure"
+          $env:TESTS_RUNNER = "java -cp `"$cp;target/test-classes`""
+          $env:FORCE_EXECUTION = "${{ inputs.ForceExecution }}"
+          python ../../.github/workflows/run_jvm_tests.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          if-no-files-found: ignore
+          name: Errors_windows_${{ matrix.os }}${{ matrix.framework }}${{ matrix.jdk_vendor }}${{ matrix.jdk_version }}
+          path: ./**/hs_err*
+          retention-days: 1
+
+  # ======================== LINUX BUILD & TEST ========================
+  build_and_test_linux:
+    if: needs.prepare_matrix_data.outputs.run_linux == 'true'
+    needs: [ prepare_matrix_data ]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.prepare_matrix_data.outputs.matrix_linux_os) }}
+        framework: [ 'net10.0', 'net11.0' ]
+        jdk_vendor: ${{ fromJSON(needs.prepare_matrix_data.outputs.matrix_jdk_vendor) }}
+        jdk_version: ${{ fromJSON(needs.prepare_matrix_data.outputs.matrix_jdk_version) }}
+        exclude:
+          - jdk_vendor: microsoft
+            jdk_version: 8
+          - jdk_vendor: oracle
+            jdk_version: 8
+          - jdk_vendor: oracle
+            jdk_version: 11
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: '1'
+
+      - uses: actions/setup-dotnet@v6
+        if: matrix.framework == 'net10.0'
+        with:
+          dotnet-version: '10.x'
+
+      - uses: actions/setup-dotnet@v6
+        if: matrix.framework == 'net11.0'
+        with:
+          dotnet-version: '11.x'
+
+      - name: Set up JDK distribution
+        uses: actions/setup-java@v6
+        with:
+          distribution: ${{ matrix.jdk_vendor }}
+          java-version: ${{ matrix.jdk_version }}
+          cache: 'maven'
+
+      - name: Install Official Clojure CLI (Linux)
+        run: |
+          curl -L -O https://github.com/clojure/brew-install/releases/latest/download/linux-install.sh
+          chmod +x linux-install.sh && sudo ./linux-install.sh
+
+      - name: Prepare JCOBridge CoreCLRVersion
+        run: |
+          if [[ "${{ matrix.framework }}" == "net10.0" ]]; then echo "JCOBRIDGE_CoreCLRVersion=10" >> $GITHUB_ENV; fi
+          if [[ "${{ matrix.framework }}" == "net11.0" ]]; then echo "JCOBRIDGE_CoreCLRVersion=11" >> $GITHUB_ENV; fi
+
+      - name: Verify Package Build (${{ matrix.framework }})
+        working-directory: src/jvm
+        run: clojure -T:build package-jars :framework '"${{ matrix.framework }}"'
+
+      - name: Compile and Run Clojure Tests (Linux)
+        working-directory: src/jvm
+        continue-on-error: ${{ inputs.ForceExecution == true }}
+        run: |
+          mkdir -p target/test-classes
+          ns_of() { sed -e 's|^\./||' -e 's|\.clj$||' -e 's|/|.|g'; }
+          mapfile -t SRC_NS < <(cd clojure && find . -name '*.clj' | ns_of)
+          mapfile -t TEST_NS < <(cd ../../tests/jvm && find . -name '*.clj' | ns_of)
+          echo "AOT Compiling: ${SRC_NS[*]} ${TEST_NS[*]}"
+
+          # the runtime embedded in the JCOReflector jar is extracted into ./runtime (JCOBridge.jar and the native libraries)
+          BASE_CP="$(clojure -Spath -M:${{ matrix.framework }})"
+          JCOREFLECTOR_JAR="$(echo "$BASE_CP" | tr ':' '\n' | grep -m1 'jcoreflector_')"
+          RT_DIR="$(java -cp "$JCOREFLECTOR_JAR" org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt)"
+          if [ -z "$RT_DIR" ]; then echo "Failed JCOReflector -preparedefaultrt"; exit 1; fi
+          CP="$BASE_CP:$(cd ../../tests/jvm && pwd):$RT_DIR/JCOBridge.jar"
+          java -cp "$CP:$PWD/target/test-classes" -Dclojure.compile.path="$PWD/target/test-classes" clojure.lang.Compile "${SRC_NS[@]}" "${TEST_NS[@]}"
+
+          if [ ${#TEST_NS[@]} -eq 0 ]; then echo "No tests found"; exit 0; fi
+
+          # tests are the classes listed in .github/workflows/jvm_tests.list (see run_jvm_tests.py)
+          TESTS_LANG=clojure TESTS_RUNNER="java -cp \"$CP:$PWD/target/test-classes\"" FORCE_EXECUTION=${{ inputs.ForceExecution }} python3 ../../.github/workflows/run_jvm_tests.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          if-no-files-found: ignore
+          name: Errors_linux_${{ matrix.os }}${{ matrix.framework }}${{ matrix.jdk_vendor }}${{ matrix.jdk_version }}
+          path: ./**/hs_err*
+          retention-days: 1
+
+  # ======================== MACOS BUILD & TEST ========================
+  build_and_test_macos:
+    if: needs.prepare_matrix_data.outputs.run_macos == 'true'
+    needs: [ prepare_matrix_data ]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.prepare_matrix_data.outputs.matrix_mac_os) }}
+        framework: [ 'net10.0', 'net11.0' ]
+        jdk_vendor: ${{ fromJSON(needs.prepare_matrix_data.outputs.matrix_jdk_vendor) }}
+        jdk_version: ${{ fromJSON(needs.prepare_matrix_data.outputs.matrix_jdk_version) }}
+        exclude:
+          - jdk_vendor: microsoft
+            jdk_version: 8
+          - jdk_vendor: oracle
+            jdk_version: 8
+          - jdk_vendor: oracle
+            jdk_version: 11
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: '1'
+
+      - uses: actions/setup-dotnet@v6
+        if: matrix.framework == 'net10.0'
+        with:
+          dotnet-version: '10.x'
+
+      - uses: actions/setup-dotnet@v6
+        if: matrix.framework == 'net11.0'
+        with:
+          dotnet-version: '11.x'
+
+      - name: Set up JDK distribution
+        uses: actions/setup-java@v6
+        with:
+          distribution: ${{ matrix.jdk_vendor }}
+          java-version: ${{ matrix.jdk_version }}
+          cache: 'maven'
+
+      - name: Install Official Clojure CLI (macOS)
+        run: brew install clojure/tools/clojure
+
+      - name: Prepare JCOBridge CoreCLRVersion
+        run: |
+          if [[ "${{ matrix.framework }}" == "net10.0" ]]; then echo "JCOBRIDGE_CoreCLRVersion=10" >> $GITHUB_ENV; fi
+          if [[ "${{ matrix.framework }}" == "net11.0" ]]; then echo "JCOBRIDGE_CoreCLRVersion=11" >> $GITHUB_ENV; fi
+
+      - name: Verify Package Build (${{ matrix.framework }})
+        working-directory: src/jvm
+        run: clojure -T:build package-jars :framework '"${{ matrix.framework }}"'
+
+      - name: Compile and Run Clojure Tests (macOS)
+        working-directory: src/jvm
+        continue-on-error: ${{ inputs.ForceExecution == true }}
+        run: |
+          mkdir -p target/test-classes
+          ns_of() { sed -e 's|^\./||' -e 's|\.clj$||' -e 's|/|.|g'; }
+          # macOS ships bash 3.2 (no mapfile)
+          SRC_NS=()
+          while IFS= read -r ns || [ -n "$ns" ]; do SRC_NS+=("$ns"); done < <(cd clojure && find . -name '*.clj' | ns_of)
+          TEST_NS=()
+          while IFS= read -r ns || [ -n "$ns" ]; do TEST_NS+=("$ns"); done < <(cd ../../tests/jvm && find . -name '*.clj' | ns_of)
+          echo "AOT Compiling: ${SRC_NS[*]} ${TEST_NS[*]}"
+
+          # the runtime embedded in the JCOReflector jar is extracted into ./runtime (JCOBridge.jar and the native libraries)
+          BASE_CP="$(clojure -Spath -M:${{ matrix.framework }})"
+          JCOREFLECTOR_JAR="$(echo "$BASE_CP" | tr ':' '\n' | grep -m1 'jcoreflector_')"
+          RT_DIR="$(java -cp "$JCOREFLECTOR_JAR" org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt)"
+          if [ -z "$RT_DIR" ]; then echo "Failed JCOReflector -preparedefaultrt"; exit 1; fi
+          CP="$BASE_CP:$(cd ../../tests/jvm && pwd):$RT_DIR/JCOBridge.jar"
+          java -cp "$CP:$PWD/target/test-classes" -Dclojure.compile.path="$PWD/target/test-classes" clojure.lang.Compile "${SRC_NS[@]}" "${TEST_NS[@]}"
+
+          if [ ${#TEST_NS[@]} -eq 0 ]; then echo "No tests found"; exit 0; fi
+
+          # tests are the classes listed in .github/workflows/jvm_tests.list (see run_jvm_tests.py)
+          TESTS_LANG=clojure TESTS_RUNNER="java -cp \"$CP:$PWD/target/test-classes\"" FORCE_EXECUTION=${{ inputs.ForceExecution }} python3 ../../.github/workflows/run_jvm_tests.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          if-no-files-found: ignore
+          name: Errors_macos_${{ matrix.os }}${{ matrix.framework }}${{ matrix.jdk_vendor }}${{ matrix.jdk_version }}
+          path: ./**/hs_err*
+          retention-days: 1
