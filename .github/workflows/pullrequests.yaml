@@ -81,7 +81,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '8'
-          cache: 'maven'
 
       - name: Install Official Clojure CLI (Windows)
         shell: pwsh

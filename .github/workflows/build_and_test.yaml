@@ -227,7 +227,6 @@ jobs:
         with:
           distribution: ${{ matrix.jdk_vendor }}
           java-version: ${{ matrix.jdk_version }}
-          cache: 'maven'
 
       - name: Install Official Clojure CLI (Windows)
         shell: pwsh
@@ -330,7 +329,6 @@ jobs:
         with:
           distribution: ${{ matrix.jdk_vendor }}
           java-version: ${{ matrix.jdk_version }}
-          cache: 'maven'
 
       - name: Install Official Clojure CLI (Linux)
         run: |
@@ -415,7 +413,6 @@ jobs:
         with:
           distribution: ${{ matrix.jdk_vendor }}
           java-version: ${{ matrix.jdk_version }}
-          cache: 'maven'
 
       - name: Install Official Clojure CLI (macOS)
         run: brew install clojure/tools/clojure
