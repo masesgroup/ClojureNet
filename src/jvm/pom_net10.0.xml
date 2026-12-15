@@ -47,6 +47,7 @@
 		     TRIAL: a SNAPSHOT, because the runtime preparation options are in 2.0.1.0 which is not released yet:
 		     when it is, set 2.0.1.0 here and remove the repository below. -->
 		<jcoreflector.version>2.0.1.0-SNAPSHOT</jcoreflector.version>
+		<clojure.version>1.12.8</clojure.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 	</properties>
@@ -66,7 +67,7 @@
 		<dependency>
 			<groupId>org.clojure</groupId>
 			<artifactId>clojure</artifactId>
-			<version>1.12.0</version>
+			<version>${clojure.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>com.masesgroup</groupId>
