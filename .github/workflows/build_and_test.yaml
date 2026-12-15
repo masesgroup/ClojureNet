@@ -48,6 +48,11 @@ on:
         required: false
         default: false
         type: boolean
+      JCOReflectorVersion:
+        description: 'JCOReflector version to test (empty: the one of the poms, property jcoreflector.version)'
+        required: false
+        default: ''
+        type: string
   schedule:
     - cron: "0 4 * * 6"
 
@@ -250,6 +255,8 @@ jobs:
         working-directory: src/jvm
         shell: pwsh
         continue-on-error: ${{ inputs.ForceExecution == true || matrix.framework == 'net462' }}
+        env:
+          JCOREFLECTOR_VERSION: ${{ inputs.JCOReflectorVersion }}
         run: |
           New-Item -ItemType Directory -Force target/test-classes | Out-Null
           $srcRoot = (Resolve-Path clojure).Path
@@ -266,7 +273,7 @@ jobs:
           Write-Host "AOT Compiling: $($allNamespaces -join ' ')"
 
           # the runtime embedded in the JCOReflector jar is extracted into ./runtime (JCOBridge.jar and the native libraries)
-          $cpBase = clj -Spath -M:${{ matrix.framework }}
+          $cpBase = clj -T:build classpath :framework '"${{ matrix.framework }}"'
           $jcoreflector = ($cpBase -split ';' | Where-Object { $_ -match 'jcoreflector_' } | Select-Object -First 1)
           $rtDir = (& java -cp $jcoreflector org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt | Out-String).Trim()
           if ($LASTEXITCODE -ne 0 -or -not $rtDir) { throw "Failed JCOReflector -preparedefaultrt (exit=$LASTEXITCODE, output='$rtDir')" }
@@ -347,6 +354,8 @@ jobs:
       - name: Compile and Run Clojure Tests (Linux)
         working-directory: src/jvm
         continue-on-error: ${{ inputs.ForceExecution == true }}
+        env:
+          JCOREFLECTOR_VERSION: ${{ inputs.JCOReflectorVersion }}
         run: |
           mkdir -p target/test-classes
           ns_of() { sed -e 's|^\./||' -e 's|\.clj$||' -e 's|/|.|g'; }
@@ -355,7 +364,7 @@ jobs:
           echo "AOT Compiling: ${SRC_NS[*]} ${TEST_NS[*]}"
 
           # the runtime embedded in the JCOReflector jar is extracted into ./runtime (JCOBridge.jar and the native libraries)
-          BASE_CP="$(clojure -Spath -M:${{ matrix.framework }})"
+          BASE_CP="$(clojure -T:build classpath :framework '"${{ matrix.framework }}"')"
           JCOREFLECTOR_JAR="$(echo "$BASE_CP" | tr ':' '\n' | grep -m1 'jcoreflector_')"
           RT_DIR="$(java -cp "$JCOREFLECTOR_JAR" org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt)"
           if [ -z "$RT_DIR" ]; then echo "Failed JCOReflector -preparedefaultrt"; exit 1; fi
@@ -429,6 +438,8 @@ jobs:
       - name: Compile and Run Clojure Tests (macOS)
         working-directory: src/jvm
         continue-on-error: ${{ inputs.ForceExecution == true }}
+        env:
+          JCOREFLECTOR_VERSION: ${{ inputs.JCOReflectorVersion }}
         run: |
           mkdir -p target/test-classes
           ns_of() { sed -e 's|^\./||' -e 's|\.clj$||' -e 's|/|.|g'; }
@@ -440,7 +451,7 @@ jobs:
           echo "AOT Compiling: ${SRC_NS[*]} ${TEST_NS[*]}"
 
           # the runtime embedded in the JCOReflector jar is extracted into ./runtime (JCOBridge.jar and the native libraries)
-          BASE_CP="$(clojure -Spath -M:${{ matrix.framework }})"
+          BASE_CP="$(clojure -T:build classpath :framework '"${{ matrix.framework }}"')"
           JCOREFLECTOR_JAR="$(echo "$BASE_CP" | tr ':' '\n' | grep -m1 'jcoreflector_')"
           RT_DIR="$(java -cp "$JCOREFLECTOR_JAR" org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt)"
           if [ -z "$RT_DIR" ]; then echo "Failed JCOReflector -preparedefaultrt"; exit 1; fi

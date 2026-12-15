@@ -79,6 +79,20 @@ clj -M:net10.0:runtime                             # REPL with the net10.0 runti
 
 The tests (`tests/jvm`) come from JCOReflector. Each one is a class with a `-main` (`generics.*`, `hierarchy.*`, `mscorlib.*`, `nettest.*`, `refout.*`), AOT-compiled and launched one by one by `.github/workflows/run_jvm_tests.py` following `.github/workflows/jvm_tests.list`. They need a .NET runtime and a JCOBridge license, so they run in CI. `generics.TestSupport` holds the assertions shared by the generics tests.
 
+## Version of JCOReflector
+
+The version of JCOReflector used by the build and by the tests is the property `jcoreflector.version` of `src/jvm/pom_<framework>.xml`: it is the only place to change (Dependabot updates it). It can be overridden without touching any file:
+
+```bash
+# tests: the build.clj task reads JCOREFLECTOR_VERSION, if not empty, instead of the property
+JCOREFLECTOR_VERSION=2.0.1.0-SNAPSHOT clojure -T:build classpath :framework '"net10.0"'
+
+# Maven
+mvn -f pom_net10.0.xml -Djcoreflector.version=2.0.1.0-SNAPSHOT verify
+```
+
+The workflow `build_and_test.yaml`, when started manually, has the input `JCOReflectorVersion` for the same purpose. The aliases of `deps.edn` (`:net462`, `:net10.0`, `:net11.0`) are only for the REPL: `deps.edn` is data and cannot use properties, so their versions are kept equal to the poms by hand.
+
 ## Trademarks & Legal Notice
 
 ClojureNet is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Cognitect, Inc., Nubank, or Microsoft Corporation.

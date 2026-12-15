@@ -6,9 +6,9 @@
  :mvn/repos {"central-snapshots" {:url "https://central.sonatype.com/repository/maven-snapshots/"}}
 
  :aliases
- {;; One alias per .NET runtime, to work on the project and to run the tests.
-  ;; Versions must be kept aligned with the ones in pom_<framework>.xml
-  ;; (the poms are the source of truth: Dependabot updates them).
+ {;; One alias per .NET runtime, for the REPL. The reference for the version of JCOReflector is the property
+  ;; jcoreflector.version of the poms (Dependabot updates it): the classpath task of build.clj, used by the
+  ;; workflows, reads it and accepts an override (JCOREFLECTOR_VERSION). Keep the versions below equal to the poms.
   :net462  {:extra-deps {com.masesgroup/jcoreflector_net462 {:mvn/version "2.0.1.0-SNAPSHOT"}}}
   :net10.0 {:extra-deps {com.masesgroup/jcoreflector_net10.0 {:mvn/version "2.0.1.0-SNAPSHOT"}}}
   :net11.0 {:extra-deps {com.masesgroup/jcoreflector_net11.0 {:mvn/version "2.0.1.0-SNAPSHOT"}}}

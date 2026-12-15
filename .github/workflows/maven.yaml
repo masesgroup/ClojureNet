@@ -55,6 +55,7 @@ jobs:
           distribution: temurin
           java-version: 8
           cache: 'maven'
+          cache-dependency-path: src/jvm/pom_*.xml # the poms are not named pom.xml
           server-id: central
           server-username-env-var: MAVEN_USERNAME
           server-password-env-var: MAVEN_CENTRAL_TOKEN
