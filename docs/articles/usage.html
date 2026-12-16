@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Using ClojureNet | MASES Group - ClojureNet </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Using ClojureNet | MASES Group - ClojureNet ">
+      <meta name="description" content="How to add the ClojureNet artifacts to a project, how to prepare and initialize the runtime, and how to use the .NET classes from Clojure.">
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/usage.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="using-clojurenet">Using ClojureNet</h1>
+
+<p>This article covers the three things needed to work with ClojureNet: using the artifacts published on Maven Central, preparing and initializing the runtime, and using the .NET classes from Clojure.</p>
+<h2 id="using-the-artifacts-published-on-maven-central">Using the artifacts published on Maven Central</h2>
+<p>ClojureNet publishes one artifact for each .NET flavor, all in the <code>com.masesgroup</code> group. They differ only in the artifact id, like the <a href="https://jcoreflector.masesgroup.com/">JCOReflector</a> artifacts they depend on:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">.NET flavor</th>
+<th style="text-align: left;">Artifact id</th>
+<th style="text-align: center;">Maven Central</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">.NET Framework (Windows only)</td>
+<td style="text-align: left;"><code>clojurenet_net462</code></td>
+<td style="text-align: center;"><a href="https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net462"><img src="https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net462.svg?label=Maven%20Central" alt="Maven Central"></a></td>
+</tr>
+<tr>
+<td style="text-align: left;">.NET 10</td>
+<td style="text-align: left;"><code>clojurenet_net10.0</code></td>
+<td style="text-align: center;"><a href="https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net10.0"><img src="https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net10.0.svg?label=Maven%20Central" alt="Maven Central"></a></td>
+</tr>
+<tr>
+<td style="text-align: left;">.NET 11</td>
+<td style="text-align: left;"><code>clojurenet_net11.0</code></td>
+<td style="text-align: center;"><a href="https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net11.0"><img src="https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net11.0.svg?label=Maven%20Central" alt="Maven Central"></a></td>
+</tr>
+</tbody>
+</table>
+<p>With the Clojure CLI, add the dependency for the flavor you want to use to <code>deps.edn</code>:</p>
+<pre><code class="lang-clojure">{:deps {com.masesgroup/clojurenet_net10.0 {:mvn/version &quot;0.1.0&quot;}}}
+</code></pre>
+<p>and with Leiningen:</p>
+<pre><code class="lang-clojure">[com.masesgroup/clojurenet_net10.0 &quot;0.1.0&quot;]
+</code></pre>
+<p>To work with another framework, change only the artifact id. The Clojure code does not change, as long as the classes it uses exist in the framework you selected.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>The version shown above is the one of this article when it was written. The Maven Central badge in the table shows the latest one.</p>
+</div>
+<p>A few things to know:</p>
+<ul>
+<li>Each artifact brings, as a transitive dependency, the JCOReflector artifact of the same flavor: it contains the classes that wrap the .NET types and the JCOBridge runtime. The runtime must be prepared before the first use, see <a href="#preparing-the-runtime">Preparing the runtime</a>.</li>
+<li>The minimum Java version is Java 8, and a .NET runtime matching the artifact must be available on the machine.</li>
+<li>JCOBridge has its own licensing, independent of the MIT license of ClojureNet and JCOReflector: <a href="https://www.jcobridge.com">JCOBridge 2.6.*</a> can be used for free without any obligations. A commercial license must be purchased — or the software uninstalled — if you derive direct or indirect income from its usage.</li>
+</ul>
+<h3 id="using-the-latest-changes-snapshots">Using the latest changes (snapshots)</h3>
+<p>The snapshots of the artifacts are published before each release: use the <code>-SNAPSHOT</code> version of the artifact and add the snapshot repository to the project. Snapshots are not published on Maven Central.</p>
+<pre><code class="lang-clojure">{:mvn/repos {&quot;central-snapshots&quot; {:url &quot;https://central.sonatype.com/repository/maven-snapshots/&quot;}}
+ :deps {com.masesgroup/clojurenet_net10.0 {:mvn/version &quot;0.1.0-SNAPSHOT&quot;}}}
+</code></pre>
+<div class="WARNING">
+<h5>Warning</h5>
+<p>A snapshot can change at any time and it is not meant for production use.</p>
+</div>
+<h2 id="initializing-the-runtime">Initializing the runtime</h2>
+<p>The main function of the application passes its command-line arguments to JCOReflector:</p>
+<pre><code class="lang-clojure">(ns my.main
+  (:import [org.mases.jcobridge.netreflection JCOReflector]
+           [system Console]))
+
+(defn -main [&amp; args]
+  (JCOReflector/setCommandLineArgs (into-array String args))
+  (Console/WriteLine &quot;Hello from .NET&quot;))
+</code></pre>
+<p>Once the runtime files are available (see below), no other initialization is needed. JCOReflector starts everything the first time a reflected class is used: at that moment it initializes JCOBridge, which loads the CLR in the same process, and then serves every following request.</p>
+<p><code>setCommandLineArgs</code> only stores the command-line arguments of the application. They are handed to JCOBridge when the runtime initializes, so the call must come before the first use of a reflected class; once the runtime is initialized, the call is silently ignored. The call is optional: without it JCOBridge receives no arguments. The other settings of JCOReflector are described in <a href="https://jcoreflector.masesgroup.com/articles/usage.html">Using JCOReflector</a>.</p>
+<h2 id="preparing-the-runtime">Preparing the runtime</h2>
+<p>The JCOBridge runtime is embedded in the JCOReflector jar as a set of files (<code>JCOBridge.jar</code>, the native libraries, ...) that the JVM cannot load from the classpath. They must be extracted to a folder, and <code>JCOBridge.jar</code> must be in the classpath when the application starts, with the native libraries next to it. This is done in two steps.</p>
+<h3 id="step-1-extract-the-runtime">Step 1: extract the runtime</h3>
+<p>Run it once, from the folder of the project, with the classpath of the project (the folder must exist):</p>
+<pre><code class="lang-bash">mkdir -p runtime
+java -cp &quot;$(clojure -Spath)&quot; clojure.main -e &quot;(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))&quot;
+</code></pre>
+<pre><code class="lang-powershell">New-Item -ItemType Directory -Force runtime | Out-Null
+java -cp (clj -Spath) clojure.main -e &quot;(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))&quot;
+</code></pre>
+<p><code>initRT</code> extracts the runtime into the folder and then initializes JCOBridge, which is not in the classpath yet: the call ends with an error, which the code above ignores, but the files are already extracted. Check that the <code>runtime</code> folder contains <code>JCOBridge.jar</code> and the native libraries. The step can be repeated: it extracts the runtime again.</p>
+<h3 id="step-2-run-the-application">Step 2: run the application</h3>
+<p>Add <code>runtime/JCOBridge.jar</code> to the classpath, for example with an alias of the <code>deps.edn</code> of the application, used only after step 1:</p>
+<pre><code class="lang-clojure">{:aliases {:runtime {:extra-paths [&quot;runtime/JCOBridge.jar&quot;]}}}
+</code></pre>
+<p>and start the application:</p>
+<pre><code class="lang-bash">clojure -M:runtime -m my.main
+</code></pre>
+<p>Any other way to put <code>runtime/JCOBridge.jar</code> in the classpath works as well, for example <code>clojure -Scp &quot;$(clojure -Spath):runtime/JCOBridge.jar&quot; -M -m my.main</code>.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Add <code>runtime/</code> and <code>JCOReflector.log</code> to the files ignored by the version control: the second one is the log file that JCOReflector creates in the working directory.</p>
+</div>
+<h2 id="using-the-net-classes">Using the .NET classes</h2>
+<p>The classes reflected by JCOReflector have the name of the .NET type, in packages named after the .NET namespace in lower case: <code>System.Console</code> is <code>system.Console</code>, and <code>System.Collections.Generic.List&lt;T&gt;</code> is <code>system.collections.generic.List_1</code> (a suffix with the number of type parameters distinguishes the generic types). The members keep the .NET names:</p>
+<pre><code class="lang-clojure">(import '[system Guid])
+
+(let [g (Guid. &quot;{4E601116-3051-49CA-BA2B-5C47DF33B4C2}&quot;)]
+  (.Equals g g))
+</code></pre>
+<p>The classes available depend on the framework of the artifact. The <a href="https://jcoreflector.masesgroup.com/net10.0/index.html">JCOReflector Javadoc</a> of each flavor (<code>net462</code>, <code>net10.0</code>, <code>net11.0</code> in the address) lists them.</p>
+<p>Clojure sees only the erased signatures of the generated generic classes, so the calls of some methods need a type hint, and the instances of the generic classes cannot be created with a plain constructor: see <a href="generics.html">Generics support</a>.</p>
+<h2 id="version-of-jcoreflector">Version of JCOReflector</h2>
+<p>ClojureNet pins the version of JCOReflector it was built and tested with. A project can use another one by declaring it in its own <code>deps.edn</code>: the declaration of the project wins over the transitive one.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/usage.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <script type="text/javascript">document.write('<div style="text-align: center;">Copyright © 2022 - ' + new Date().getFullYear() + ' MASES s.r.l. | Via San Cesidio 16 - San Valentino in A.C. - PE | P.I. 01932310681</div>');</script>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
