@@ -74,8 +74,8 @@ jobs:
       - name: Set Snapshot & Package
         working-directory: src/jvm
         run: |
-          VER=$(mvn -f pom_${{ matrix.framework }}.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
-          mvn -f pom_${{ matrix.framework }}.xml versions:set -DnewVersion="${VER}-SNAPSHOT" -DgenerateBackupPoms=false
+          VER=$(mvn -f pom.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
+          mvn -f pom.xml versions:set -DnewVersion="${VER}-SNAPSHOT" -DgenerateBackupPoms=false
           clojure -T:build package-jars :framework '"${{ matrix.framework }}"'
           
       - name: Deploy Snapshot
