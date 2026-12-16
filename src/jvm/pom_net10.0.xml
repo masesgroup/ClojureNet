@@ -43,25 +43,12 @@
 
 	<properties>
 		<!-- Version of JCOReflector. It can be overridden: mvn -Djcoreflector.version=<version>, and by the
-		     JCOREFLECTOR_VERSION variable of the build.clj classpath task (the tests).
-		     TRIAL: a SNAPSHOT, because the runtime preparation options are in 2.0.1.0 which is not released yet:
-		     when it is, set 2.0.1.0 here and remove the repository below. -->
-		<jcoreflector.version>2.0.1.0-SNAPSHOT</jcoreflector.version>
+		     JCOREFLECTOR_VERSION variable of the build.clj classpath task (the tests). -->
+		<jcoreflector.version>2.0.0.0</jcoreflector.version>
 		<clojure.version>1.12.8</clojure.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 	</properties>
-
-	<!-- TRIAL: the runtime preparation options of JCOReflector are in the 2.0.1.0 snapshots.
-	     Central does not accept a release that depends on a SNAPSHOT: use 2.0.1.0 and remove this. -->
-	<repositories>
-		<repository>
-			<id>central-snapshots</id>
-			<url>https://central.sonatype.com/repository/maven-snapshots/</url>
-			<releases><enabled>false</enabled></releases>
-			<snapshots><enabled>true</enabled></snapshots>
-		</repository>
-	</repositories>
 
 	<dependencies>
 		<dependency>
