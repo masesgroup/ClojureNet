@@ -19,7 +19,7 @@
 
 # --- generics ----------------------------------------------------------------
 generics.GenericAlternateEqualityComparerIsReflected
-generics.GenericCastToGenericTypes
+#generics.GenericCastToGenericTypes <- commented out until JCOReflector 2.0.1 
 generics.GenericConstructedEventHandlerTypeIsResolved
 generics.GenericClosedEventHandlerTypeIsResolved
 generics.GenericClosedTypeArgumentsAreResolved
