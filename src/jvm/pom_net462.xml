@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.masesgroup</groupId>
+		<artifactId>clojurenet-parent</artifactId>
+		<version>0.1.0</version>
+		<relativePath>pom.xml</relativePath>
+	</parent>
+
+	<artifactId>clojurenet_net462</artifactId>
+	<packaging>jar</packaging>
+
+	<name>ClojureNet (.NET Framework 4.6.2)</name>
+	<description>Clojure runtime support and generics bridge for .NET Framework 4.6.2 via JCOReflector</description>
+
+	<dependencies>
+		<dependency>
+			<groupId>com.masesgroup</groupId>
+			<artifactId>jcoreflector_net462</artifactId>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-gpg-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.sonatype.central</groupId>
+				<artifactId>central-publishing-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+</project>

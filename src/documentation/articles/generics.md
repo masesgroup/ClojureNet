@@ -1,0 +1,103 @@
+---
+title: Generics support
+_description: How to use the generic .NET types reflected by JCOReflector from Clojure, with the clojurenet.GenericSupport helper, and what to expect from them.
+---
+
+# Generics support
+
+> [!NOTE]
+> Support for .NET generic types and members is an experimental feature of [JCOReflector](https://jcoreflector.masesgroup.com/articles/generics.html): the published artifacts are generated with it enabled, and this article describes how to use the generated classes from Clojure. The details of the generation, the exclusions and the known gaps are in the JCOReflector article.
+
+## Why Clojure needs a helper
+
+A reflected generic .NET type (for example `List<T>`) becomes a parameterized Java class (`List_1<T extends IJCOBridgeReflected>`). .NET generics are *reified*, while Java generics are *erased*: to know which closed type it must allocate on the .NET side, JCOReflector reads the type arguments from the generic `Signature` attribute of the superclass of the instance. In Java the instance is created as an anonymous subclass, `new List_1<Foo>(){}` (note the trailing `{}`): the JVM keeps the generic information on the supertype of an anonymous subclass, even though it discards it everywhere else.
+
+That idiom cannot be written in Clojure. `proxy`, `reify` and `gen-class` generate classes, but none of them writes the generic `Signature` attribute of the superclass. A subclass produced by those forms looks, to the reflection code, like a raw `List_1`: the type argument is lost and instantiating a generic class fails, as it does in Java when the trailing `{}` is omitted.
+
+ClojureNet fills that gap with the namespace `clojurenet.GenericSupport`, which generates at runtime the same kind of class `javac` emits for an anonymous generic subclass.
+
+## The `new-generic` function
+
+```clojure
+(require '[clojurenet.GenericSupport :as gs])
+
+(gs/new-generic super type-args)
+(gs/new-generic super type-args impls)
+```
+
+- `super` is the generated generic class to instantiate, for example `List_1` or `Comparison_1`.
+- `type-args` is a vector of classes, one for each type parameter, for example `[system.Object]`. Each one must satisfy the `IJCOBridgeReflected` bound: see [What to expect from the generic classes](#what-to-expect-from-the-generic-classes).
+- `impls` is an optional map from a method name to the Clojure function that implements it, for example `{"Invoke" (fn [x y] 0)}`. It is meant for delegates and for the classes whose virtual methods must be overridden from Clojure. The function receives the boxed arguments of the method.
+
+The return value is an instance of a public subclass of `super`, with a no-argument constructor and the `Signature` attribute `Super<TypeArg1, ...>`.
+
+## Examples
+
+```clojure
+(ns example
+  (:require [clojurenet.GenericSupport :as gs])
+  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected]
+           [system Comparison_1]
+           [system.collections.generic Dictionary_2 List_1]))
+
+;; a List<System.Object>
+(let [^List_1 lst (gs/new-generic List_1 [system.Object])
+      a (system.Object.)]
+  ;; see "Overload resolution" below for the type hint
+  (.Add lst ^IJCOBridgeReflected a)
+  (.getCount lst))                              ; => 1
+
+;; a Dictionary<System.Object, System.Object>: one type argument for each type parameter
+(let [^Dictionary_2 dict (gs/new-generic Dictionary_2 [system.Object system.Object])]
+  (.Add dict ^IJCOBridgeReflected (system.Object.) ^IJCOBridgeReflected (system.Object.))
+  (.getCount dict))                             ; => 1
+
+;; a Comparison<System.Object> delegate implemented by a Clojure function
+(def comparison
+  (gs/new-generic Comparison_1 [system.Object]
+                  {"Invoke" (fn [x y] 0)}))
+```
+
+A generic delegate is created in the same way as a generic class: the helper is all that is needed, whichever base class is involved. The delegate can be passed to the .NET methods that take it, for example `List<T>.Sort`: this call is the one that needs the selection by reflection described in [Overload resolution](#limits-of-the-helper), because Clojure would bind it to `Sort(IComparer_1)`:
+
+```clojure
+(let [sort-method (.getMethod List_1 "Sort" (into-array Class [Comparison_1]))]
+  (try
+    (.invoke sort-method lst (object-array [comparison]))
+    (catch java.lang.reflect.InvocationTargetException e
+      (throw (.getCause e)))))
+```
+
+The tests in `tests/jvm/generics` are complete, runnable examples of these idioms.
+
+## How it works
+
+The helper builds the bytecode of the subclass with the ASM copy that ships inside Clojure (`clojure.asm`), so it needs no extra dependency:
+
+- The class has a public no-argument constructor that calls the one of the superclass, and a public field `impl` that holds a Clojure function.
+- For every method named in `impls`, the helper looks for the overridable method in the hierarchy of the superclass (public or protected, not static, not final; bridge and synthetic methods are skipped) and overrides it. The override boxes the arguments, calls `impl` with the name of the method and the array of the arguments, and converts the result back to the declared return type: `void` discards it, `boolean` and `char` are unboxed, the other primitives go through `java.lang.Number`, and reference types are cast. A `Comparison<T>` delegate receives therefore two objects and must return a number, converted to `int`.
+- The generated classes are cached for each combination of superclass, type arguments and overridden method names, so repeated calls with the same shape reuse a single class.
+- The generated class is defined **in the same package and class loader as the superclass**, and is named `<package of the superclass>.DynamicGeneratedN` (for example `system.collections.generic.DynamicGenerated1`). This is required: when an instance crosses the bridge, JCOBridge resolves the class by name to read its generic signature and to decide which .NET type to allocate. On Java 9 and later the class is defined with `MethodHandles.Lookup.defineClass`; a reflective fallback on `ClassLoader.defineClass` exists for Java 8.
+
+## What to expect from the generic classes
+
+The rules are those of the classes generated by JCOReflector, and they are the same for every language. The ones that matter most when writing Clojure:
+
+- **Naming.** A generic type has the suffix `_<number of type parameters>` (`List_1`, `Dictionary_2`), to distinguish types with the same name and a different number of parameters.
+- **Type arguments are reflected classes.** Every type parameter is bounded by `IJCOBridgeReflected`, the marker interface of the generated classes, and this is what allows the type argument to cross the bridge. A plain Java type, such as `java.lang.String`, or a Java primitive cannot be a type argument: `System.String` and the native-mapped .NET primitives are mapped onto them. A value type that has no Java equivalent, such as `UInt32`, is a generated class and can be a type argument; the wrappers of the other primitives are `system.Boolean`, `system.Byte`, `system.Double`, `system.Float`, `system.Int16`, `system.Int32` and `system.Int64`.
+- **Raw types.** When a .NET type fixes a type argument that the bound does not allow (for example `KeyedCollection<string, TItem>`), the reference is generated without type arguments: the class is usable, but loses the type information on that reference.
+- **Exceptions are not generic.** A .NET generic exception is generated as a plain class, and the member that would return the type parameter returns `IJCOBridgeReflected`.
+- **`ref` and `out` parameters** are passed through `JCORefOut`, with an existing instance supplied by the caller. The result of the call comes back through that instance.
+- **What is not reflected.** The `ref struct` types (`Span<T>`, ...), the "generic math" interfaces of `System.Numerics`, the members with a method-level type parameter, the static members that use a type parameter of the class, and the members that would collide after the erasure are not reflected, because Java has no way to represent them.
+- **Constraints.** The `where` constraints of a .NET generic are not reflected: they are enforced by the CLR when the closed type is built, so a violation is reported at runtime.
+
+The members of a class mirror the framework the artifact was generated from: a member that does not exist on .NET Framework, such as `Dictionary<TKey,TValue>.TryAdd`, is not offered by the `net462` artifact.
+
+## Limits of the helper
+
+- **No-argument constructor only.** `new-generic` calls the constructor without arguments of the generated class: the constructors with arguments, such as the one of `Dictionary<TKey,TValue>` that takes a capacity, are not reachable through it.
+- **Plain type arguments only.** The generated `Signature` lists every type argument as a simple class, so a parameterized type argument (`List<List<Foo>>`) cannot be expressed. JCOReflector agrees: it throws an `IllegalArgumentException` ("unsupported generic argument") for anything that is not a plain class.
+- **Overrides are selected by name.** If several overridable methods have the same name, the helper picks the first non-bridge one it finds in the hierarchy: one entry of `impls` cannot target a specific overload.
+- **Overload resolution.** Clojure sees only the erased signatures, so a call that `javac` resolves through the generic parameter (`Add(T)`) can be bound by Clojure to a more specific overload, for example an explicit-interface `Add(...)`, which throws `UnsupportedOperationException`. Hinting the arguments as `IJCOBridgeReflected`, as in the examples, forces the intended overload. When no hint is enough (`List_1.Sort` with a `Comparison_1`), select the method by reflection.
+- **Instances only.** The helper does not make reachable the static members or the method-level type parameters that JCOReflector does not reflect.
+- **It may change.** The helper is new and the generics support of JCOReflector is experimental.

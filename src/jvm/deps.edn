@@ -1,0 +1,22 @@
+{:paths ["clojure"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.0"}}
+
+ :aliases
+ {;; One alias per .NET runtime, for the REPL. The reference for the version of JCOReflector is the property
+  ;; jcoreflector.version of the poms (Dependabot updates it): the classpath task of build.clj, used by the
+  ;; workflows, reads it and accepts an override (JCOREFLECTOR_VERSION). Keep the versions below equal to the poms.
+  :net462  {:extra-deps {com.masesgroup/jcoreflector_net462 {:mvn/version "2.0.0.0"}}}
+  :net10.0 {:extra-deps {com.masesgroup/jcoreflector_net10.0 {:mvn/version "2.0.0.0"}}}
+  :net11.0 {:extra-deps {com.masesgroup/jcoreflector_net11.0 {:mvn/version "2.0.0.0"}}}
+
+  ;; JCOBridge.jar extracted into ./runtime (see the README): add it to the classpath only after
+  ;; the runtime has been extracted
+  :runtime {:extra-paths ["runtime/JCOBridge.jar"]}
+
+  ;; The tests (../../tests/jvm) are outside the project: they are added to the classpath by the
+  ;; scripts that compile and run them (see .github/workflows), not here (tools.deps deprecates
+  ;; :paths external to the project).
+
+  :build
+  {:deps {io.github.clojure/tools.build {:mvn/version "0.10.6"}}
+   :ns-default build}}}
