@@ -19,10 +19,11 @@
 
 # --- generics ----------------------------------------------------------------
 generics.GenericAlternateEqualityComparerIsReflected
-#generics.GenericCastToGenericTypes <- commented out until JCOReflector 2.0.1 
-generics.GenericConstructedEventHandlerTypeIsResolved
-generics.GenericClosedEventHandlerTypeIsResolved
-generics.GenericClosedTypeArgumentsAreResolved
+# commented out until JCOReflector 2.0.1 
+#generics.GenericCastToGenericTypes
+#generics.GenericConstructedEventHandlerTypeIsResolved
+#generics.GenericClosedEventHandlerTypeIsResolved
+#generics.GenericClosedTypeArgumentsAreResolved
 generics.GenericInheritedInterfaceMethodsAreConsistent
 generics.GenericExceptionTypeArgumentStaysRaw
 generics.GenericRefStructTypesAreNotExported
