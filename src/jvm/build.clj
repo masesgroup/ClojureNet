@@ -24,9 +24,9 @@
   [{:keys [framework]}]
   (clean nil)
   (let [pom-file    (str "pom_" framework ".xml")
-        ;; artifactId and version come from the pom, the single source of truth, as for Maven
+        ;; artifactId comes from the child pom, the version from the parent pom.xml (the children inherit it), as for Maven
         artifact    (pom-field pom-file :artifactId)
-        ver         (pom-field pom-file :version)
+        ver         (pom-field "pom.xml" :version)
         target-jar  (format "target/%s-%s.jar" artifact ver)
         sources-jar (format "target/%s-%s-sources.jar" artifact ver)
         javadoc-jar (format "target/%s-%s-javadoc.jar" artifact ver)
@@ -56,14 +56,14 @@
 (defn classpath
   "Prints the classpath of the project for a framework, like clojure -Spath -M:<framework>, with the
    JCOReflector version taken from the environment variable JCOREFLECTOR_VERSION if it is not empty,
-   otherwise from the property jcoreflector.version of pom_<framework>.xml: the poms are the place
+   otherwise from the property jcoreflector.version of the parent pom.xml: it is the place
    where the version is changed. The snapshot repository is always available, to test a SNAPSHOT.
    Usage: clojure -T:build classpath :framework '\"net10.0\"'"
   [{:keys [framework]}]
   (let [from-env (System/getenv "JCOREFLECTOR_VERSION")
         version  (if (seq from-env)
                    from-env
-                   (pom-property (str "pom_" framework ".xml") :jcoreflector.version))
+                   (pom-property "pom.xml" :jcoreflector.version))
         lib      (symbol "com.masesgroup" (str "jcoreflector_" framework))]
     (when-not version
       (throw (ex-info "JCOReflector version not found" {:framework framework})))
