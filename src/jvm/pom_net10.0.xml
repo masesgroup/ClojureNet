@@ -4,134 +4,39 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
-	<groupId>com.masesgroup</groupId>
+	<parent>
+		<groupId>com.masesgroup</groupId>
+		<artifactId>clojurenet-parent</artifactId>
+		<version>0.1.0</version>
+		<relativePath>pom.xml</relativePath>
+	</parent>
+
 	<artifactId>clojurenet_net10.0</artifactId>
-	<version>0.1.0</version>
 	<packaging>jar</packaging>
 
 	<name>ClojureNet (.NET 10)</name>
 	<description>Clojure runtime support and generics bridge for .NET 10 via JCOReflector</description>
-	<url>https://github.com/masesgroup/ClojureNet</url>
-
-	<licenses>
-		<license>
-			<name>MIT License</name>
-			<url>https://opensource.org/licenses/MIT</url>
-			<distribution>repo</distribution>
-		</license>
-	</licenses>
-
-	<issueManagement>
-		<url>https://github.com/masesgroup/ClojureNet</url>
-		<system>GitHub Issues</system>
-	</issueManagement>
-
-	<scm>
-		<url>https://github.com/masesgroup/ClojureNet</url>
-		<connection>scm:git:https://github.com/masesgroup/ClojureNet.git</connection>
-		<developerConnection>scm:git:ssh://git@github.com/masesgroup/ClojureNet.git</developerConnection>
-	</scm>
-
-	<developers>
-		<developer>
-			<email>info@masesgroup.com</email>
-			<name>MASES Group</name>
-			<url>https://github.com/masesgroup</url>
-			<id>masesgroup</id>
-		</developer>
-	</developers>
-
-	<properties>
-		<!-- Version of JCOReflector. It can be overridden: mvn -Djcoreflector.version=<version>, and by the
-		     JCOREFLECTOR_VERSION variable of the build.clj classpath task (the tests). -->
-		<jcoreflector.version>2.0.0.0</jcoreflector.version>
-		<clojure.version>1.12.8</clojure.version>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-	</properties>
 
 	<dependencies>
 		<dependency>
-			<groupId>org.clojure</groupId>
-			<artifactId>clojure</artifactId>
-			<version>${clojure.version}</version>
-		</dependency>
-		<dependency>
 			<groupId>com.masesgroup</groupId>
 			<artifactId>jcoreflector_net10.0</artifactId>
-			<version>${jcoreflector.version}</version>
 		</dependency>
 	</dependencies>
 
 	<build>
-		<!-- Clojure sources are shipped as-is (no AOT) so the jar does not depend on a specific runtime.
-		     This also makes the jar produced by Maven equal to the one produced by build.clj. -->
-		<resources>
-			<resource>
-				<directory>clojure</directory>
-			</resource>
-		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>build-helper-maven-plugin</artifactId>
-				<version>3.2.0</version>
-				<executions>
-					<execution>
-						<id>attach-artifacts</id>
-						<phase>package</phase>
-						<goals>
-							<goal>attach-artifact</goal>
-						</goals>
-						<configuration>
-							<artifacts>
-								<artifact>
-									<file>${project.build.directory}/${project.artifactId}-${project.version}-sources.jar</file>
-									<type>jar</type>
-									<classifier>sources</classifier>
-								</artifact>
-								<artifact>
-									<file>${project.build.directory}/${project.artifactId}-${project.version}-javadoc.jar</file>
-									<type>jar</type>
-									<classifier>javadoc</classifier>
-								</artifact>
-							</artifacts>
-						</configuration>
-					</execution>
-				</executions>
 			</plugin>
-
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-gpg-plugin</artifactId>
-				<version>3.2.4</version>
-				<configuration>
-					<gpgArguments>
-						<arg>--pinentry-mode</arg>
-						<arg>loopback</arg>
-					</gpgArguments>
-				</configuration>
-				<executions>
-					<execution>
-						<id>sign-artifacts</id>
-						<phase>verify</phase>
-						<goals>
-							<goal>sign</goal>
-						</goals>
-					</execution>
-				</executions>
 			</plugin>
-
 			<plugin>
-				<!-- see https://central.sonatype.org/publish/publish-portal-maven/ -->
 				<groupId>org.sonatype.central</groupId>
 				<artifactId>central-publishing-maven-plugin</artifactId>
-				<version>0.9.0</version>
-				<extensions>true</extensions>
-				<configuration>
-					<publishingServerId>central</publishingServerId>
-					<centralSnapshotsUrl>https://central.sonatype.com/repository/maven-snapshots/</centralSnapshotsUrl>
-				</configuration>
 			</plugin>
 		</plugins>
 	</build>

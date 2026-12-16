@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>com.masesgroup</groupId>
+	<artifactId>clojurenet-parent</artifactId>
+	<version>0.1.0</version>
+	<packaging>pom</packaging>
+
+	<name>ClojureNet Parent</name>
+	<description>Parent POM for ClojureNet runtime support and generics bridge via JCOReflector</description>
+	<!-- append.path="false": children must not get the artifactId appended to the inherited URLs -->
+	<url child.project.url.inherit.append.path="false">https://github.com/masesgroup/ClojureNet</url>
+
+	<licenses>
+		<license>
+			<name>MIT License</name>
+			<url>https://opensource.org/licenses/MIT</url>
+			<distribution>repo</distribution>
+		</license>
+	</licenses>
+
+	<issueManagement>
+		<url>https://github.com/masesgroup/ClojureNet</url>
+		<system>GitHub Issues</system>
+	</issueManagement>
+
+	<scm child.scm.connection.inherit.append.path="false"
+	     child.scm.developerConnection.inherit.append.path="false"
+	     child.scm.url.inherit.append.path="false">
+		<url>https://github.com/masesgroup/ClojureNet</url>
+		<connection>scm:git:https://github.com/masesgroup/ClojureNet.git</connection>
+		<developerConnection>scm:git:ssh://git@github.com/masesgroup/ClojureNet.git</developerConnection>
+	</scm>
+
+	<developers>
+		<developer>
+			<email>info@masesgroup.com</email>
+			<name>MASES Group</name>
+			<url>https://github.com/masesgroup</url>
+			<id>masesgroup</id>
+		</developer>
+	</developers>
+
+	<modules>
+		<module>pom_net10.0.xml</module>
+		<module>pom_net11.0.xml</module>
+		<module>pom_net462.xml</module>
+	</modules>
+
+	<properties>
+		<!-- Version of JCOReflector (the only place: Dependabot updates it here). It can be overridden:
+		     mvn -Djcoreflector.version=<version>, and by the JCOREFLECTOR_VERSION variable of the
+		     build.clj classpath task (the tests). -->
+		<jcoreflector.version>2.0.0.0</jcoreflector.version>
+		<clojure.version>1.12.8</clojure.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.masesgroup</groupId>
+				<artifactId>jcoreflector_net10.0</artifactId>
+				<version>${jcoreflector.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.masesgroup</groupId>
+				<artifactId>jcoreflector_net11.0</artifactId>
+				<version>${jcoreflector.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.masesgroup</groupId>
+				<artifactId>jcoreflector_net462</artifactId>
+				<version>${jcoreflector.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.clojure</groupId>
+			<artifactId>clojure</artifactId>
+			<version>${clojure.version}</version>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<!-- Clojure sources are shipped as-is (no AOT) so the jar does not depend on a specific runtime.
+		     This also makes the jar produced by Maven equal to the one produced by build.clj. -->
+		<resources>
+			<resource>
+				<directory>clojure</directory>
+			</resource>
+		</resources>
+		<!-- Plugins are only configured here (pluginManagement): the parent is a pom and has no jar to
+		     attach or sign. Each child activates them in its own <plugins>. -->
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>build-helper-maven-plugin</artifactId>
+					<version>3.2.0</version>
+					<executions>
+						<execution>
+							<id>attach-artifacts</id>
+							<phase>package</phase>
+							<goals>
+								<goal>attach-artifact</goal>
+							</goals>
+							<configuration>
+								<artifacts>
+									<artifact>
+										<file>${project.build.directory}/${project.artifactId}-${project.version}-sources.jar</file>
+										<type>jar</type>
+										<classifier>sources</classifier>
+									</artifact>
+									<artifact>
+										<file>${project.build.directory}/${project.artifactId}-${project.version}-javadoc.jar</file>
+										<type>jar</type>
+										<classifier>javadoc</classifier>
+									</artifact>
+								</artifacts>
+							</configuration>
+						</execution>
+					</executions>
+				</plugin>
+
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-gpg-plugin</artifactId>
+					<version>3.2.4</version>
+					<configuration>
+						<gpgArguments>
+							<arg>--pinentry-mode</arg>
+							<arg>loopback</arg>
+						</gpgArguments>
+					</configuration>
+					<executions>
+						<execution>
+							<id>sign-artifacts</id>
+							<phase>verify</phase>
+							<goals>
+								<goal>sign</goal>
+							</goals>
+						</execution>
+					</executions>
+				</plugin>
+
+				<plugin>
+					<!-- see https://central.sonatype.org/publish/publish-portal-maven/ -->
+					<groupId>org.sonatype.central</groupId>
+					<artifactId>central-publishing-maven-plugin</artifactId>
+					<version>0.9.0</version>
+					<extensions>true</extensions>
+					<configuration>
+						<publishingServerId>central</publishingServerId>
+						<centralSnapshotsUrl>https://central.sonatype.com/repository/maven-snapshots/</centralSnapshotsUrl>
+					</configuration>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
+</project>

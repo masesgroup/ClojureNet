@@ -4,8 +4,22 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
 
   - package-ecosystem: "maven"
     directory: "/src/jvm"
     schedule:
       interval: "weekly"
+    groups:
+      # jcoreflector_net462 / net10.0 / net11.0 share ${jcoreflector.version}: one PR
+      jcoreflector:
+        patterns:
+          - "com.masesgroup:jcoreflector*"
+      maven-plugins:
+        patterns:
+          - "org.apache.maven.plugins:*"
+          - "org.codehaus.mojo:*"
+          - "org.sonatype.central:*"
