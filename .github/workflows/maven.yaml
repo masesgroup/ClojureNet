@@ -55,7 +55,7 @@ jobs:
           distribution: temurin
           java-version: 8
           cache: 'maven'
-          cache-dependency-path: src/jvm/pom_*.xml # the poms are not named pom.xml
+          cache-dependency-path: src/jvm/pom/pom.xml # the pom_<framework>.xml are generated from it
           server-id: central
           server-username-env-var: MAVEN_USERNAME
           server-password-env-var: MAVEN_CENTRAL_TOKEN
@@ -74,8 +74,9 @@ jobs:
       - name: Set Snapshot & Package
         working-directory: src/jvm
         run: |
-          VER=$(mvn -f pom.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
-          mvn -f pom.xml versions:set -DnewVersion="${VER}-SNAPSHOT" -DgenerateBackupPoms=false
+          clojure -T:build generate-poms :framework '"${{ matrix.framework }}"'
+          VER=$(mvn -f pom_${{ matrix.framework }}.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
+          mvn -f pom_${{ matrix.framework }}.xml versions:set -DnewVersion="${VER}-SNAPSHOT" -DgenerateBackupPoms=false
           clojure -T:build package-jars :framework '"${{ matrix.framework }}"'
           
       - name: Deploy Snapshot

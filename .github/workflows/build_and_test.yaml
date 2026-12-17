@@ -249,7 +249,10 @@ jobs:
       - name: Verify Package Build (${{ matrix.framework }})
         working-directory: src/jvm
         shell: pwsh
-        run: clj -T:build package-jars :framework '"${{ matrix.framework }}"'
+        run: |
+          clj -T:build generate-poms :framework '"${{ matrix.framework }}"'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          clj -T:build package-jars :framework '"${{ matrix.framework }}"'
 
       - name: Compile and Run Clojure Tests (Windows)
         working-directory: src/jvm
@@ -351,7 +354,9 @@ jobs:
 
       - name: Verify Package Build (${{ matrix.framework }})
         working-directory: src/jvm
-        run: clojure -T:build package-jars :framework '"${{ matrix.framework }}"'
+        run: |
+          clojure -T:build generate-poms :framework '"${{ matrix.framework }}"'
+          clojure -T:build package-jars :framework '"${{ matrix.framework }}"'
 
       - name: Compile and Run Clojure Tests (Linux)
         working-directory: src/jvm
@@ -437,7 +442,9 @@ jobs:
 
       - name: Verify Package Build (${{ matrix.framework }})
         working-directory: src/jvm
-        run: clojure -T:build package-jars :framework '"${{ matrix.framework }}"'
+        run: |
+          clojure -T:build generate-poms :framework '"${{ matrix.framework }}"'
+          clojure -T:build package-jars :framework '"${{ matrix.framework }}"'
 
       - name: Compile and Run Clojure Tests (macOS)
         working-directory: src/jvm
