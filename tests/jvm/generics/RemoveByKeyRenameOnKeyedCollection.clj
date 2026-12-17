@@ -22,6 +22,7 @@
 
 (ns generics.RemoveByKeyRenameOnKeyedCollection
   (:gen-class)
+  (:require [clojurenet.ClojureNet :as cljnet])
   (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector]
            [system Console Environment]))
 
@@ -43,7 +44,7 @@
       (throw (AssertionError. "KeyedCollection_2 still redeclares Contains(T)")))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-remove-by-key-rename-on-keyed-collection)
     (Console/WriteLine "Exiting with success")

@@ -22,8 +22,9 @@
 
 (ns refout.HelloRefOutBase
   (:gen-class)
+  (:require [clojurenet.ClojureNet :as cljnet])
   (:import [java.util.concurrent.atomic AtomicBoolean AtomicInteger AtomicLong AtomicReference]
-           [org.mases.jcobridge.netreflection JCOReflector JCORefOut]))
+           [org.mases.jcobridge.netreflection JCORefOut]))
 
 ;; system.Boolean, system.Byte, system.Double ... are always written with the
 ;; fully qualified name: importing them would clash with the java.lang classes.
@@ -74,7 +75,7 @@
     (check "Int64" (.get val-long) (system.Int64/Parse test-val))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     ;; the vector forces every test to run, so all the messages are printed
     (let [results [(test-boolean) (test-byte) (test-double)

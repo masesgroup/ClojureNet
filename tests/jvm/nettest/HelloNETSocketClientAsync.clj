@@ -22,9 +22,10 @@
 
 (ns nettest.HelloNETSocketClientAsync
   (:require nettest.ConnectCallback nettest.SendCallback
-            nettest.ReceiveCallback nettest.StateObject)
+            nettest.ReceiveCallback nettest.StateObject
+            [clojurenet.ClojureNet :as cljnet])
   (:import (nettest ConnectCallback ReceiveCallback SendCallback StateObject)
-           (org.mases.jcobridge.netreflection JCOReflector NetObject)
+           (org.mases.jcobridge.netreflection NetObject)
            (system Console)
            (system.net Dns EndPoint IPAddress IPEndPoint)
            (system.net.sockets ProtocolType Socket SocketFlags SocketShutdown SocketType)
@@ -104,7 +105,7 @@
       (Console/WriteLine (.getMessage e)))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (reset! connectDone (ManualResetEvent. false))
     (reset! sendDone (ManualResetEvent. false))

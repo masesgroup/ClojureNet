@@ -7,6 +7,8 @@ _description: Main page of ClojureNet, which makes the .NET types reflected by J
 
 ClojureNet brings [JCOReflector](https://jcoreflector.masesgroup.com/) into the Clojure™ world in a simpler way: the .NET types can be used from Clojure™ code running on the JVM™, with a single dependency for each .NET flavor.
 
+The `clojurenet.ClojureNet` namespace initializes the runtime, and `clojurenet.GenericSupport` creates the instances of the generic classes.
+
 - [Introduction](articles/intro.md)
 - [Using ClojureNet](articles/usage.md)
 - [Generics support (experimental)](articles/generics.md)

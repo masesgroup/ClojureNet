@@ -22,7 +22,8 @@
 
 (ns generics.GenericExceptionTypeArgumentStaysRaw
   (:gen-class)
-  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
+  (:require [clojurenet.ClojureNet :as cljnet])
+  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Console Environment]
            [system.collections.generic IEnumerable_1]
            [system.threading.tasks TaskCompletionSource_1]))
@@ -36,7 +37,7 @@
       (throw (AssertionError. (str "IEnumerable<Exception> must stay the raw IEnumerable_1, got " parameter))))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-exception-type-argument-stays-raw)
     (Console/WriteLine "Exiting with success")

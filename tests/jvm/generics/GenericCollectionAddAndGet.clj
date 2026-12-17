@@ -22,8 +22,9 @@
 
 (ns generics.GenericCollectionAddAndGet
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs])
-  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector]
+  (:require [clojurenet.GenericSupport :as gs]
+            [clojurenet.ClojureNet :as cljnet])
+  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected]
            [system Console Environment Guid]
            [system.collections.generic List_1]))
 
@@ -46,7 +47,7 @@
         (throw (AssertionError. "Fetched element differs from the added on"))))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-collection-add-and-get)
     (Console/WriteLine "Exiting with success")

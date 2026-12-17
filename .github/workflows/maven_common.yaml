@@ -1,0 +1,145 @@
+# Common Maven workflow: packages the jars of a framework and publishes the artifact to Maven Central
+# (and to Clojars and to the GitHub release when it is a release).
+#
+# - maven.yaml   : release: false, the version is turned into a SNAPSHOT
+# - release.yaml : release: true
+
+name: Common Maven workflow
+
+on:
+  workflow_call:
+    inputs:
+      framework:
+        description: 'Framework to publish: net462, net10.0 or net11.0'
+        required: true
+        type: string
+      release:
+        description: 'Publish a release (otherwise a snapshot)'
+        required: false
+        default: false
+        type: boolean
+    secrets:
+      MAVEN_USERNAME_CHANGE_2025:
+        required: false
+      MAVEN_CENTRAL_TOKEN_CHANGE_2025:
+        required: false
+      MAVEN_GPG_PRIVATE_KEY:
+        required: false
+      MAVEN_GPG_PASSPHRASE:
+        required: false
+      CLOJARS_USERNAME:
+        required: false
+      CLOJARS_DEPLOY_TOKEN:
+        required: false
+
+jobs:
+  maven:
+    runs-on: ubuntu-latest
+    env:
+      # only a flag at job level: the secrets themselves are passed to the Clojars step alone
+      HAS_CLOJARS: ${{ inputs.release && secrets.CLOJARS_DEPLOY_TOKEN != '' }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure GPG
+        run: |
+          mkdir -p ~/.gnupg && chmod 700 ~/.gnupg
+          echo "allow-loopback-pinentry" >> ~/.gnupg/gpg-agent.conf
+          echo "pinentry-mode loopback" >> ~/.gnupg/gpg.conf
+          gpgconf --kill gpg-agent
+
+      - name: Set up Apache Maven Central
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: 'maven'
+          cache-dependency-path: src/jvm/pom/pom.xml # the pom_<framework>.xml are generated from it
+          server-id: central
+          server-username-env-var: MAVEN_USERNAME
+          server-password-env-var: MAVEN_CENTRAL_TOKEN
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
+        env:
+          MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME_CHANGE_2025 }}
+          MAVEN_CENTRAL_TOKEN: ${{ secrets.MAVEN_CENTRAL_TOKEN_CHANGE_2025 }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+
+      - name: Install Clojure CLI
+        run: |
+          curl -L -O https://github.com/clojure/brew-install/releases/latest/download/linux-install.sh
+          chmod +x linux-install.sh && sudo ./linux-install.sh
+
+      # pom_<framework>.xml (temporary, not committed) is generated from the reference pom/pom.xml, where the
+      # version is: update_version.yaml changes it
+      - name: Generate POM
+        working-directory: src/jvm
+        run: |
+          for i in 1 2 3 4; do
+            clojure -T:build generate-poms :framework '"${{ inputs.framework }}"' && break
+            if [ "$i" -eq 4 ]; then exit 1; fi
+            echo "Attempt $i failed: waiting before the next one"; sleep $((i * 20))
+          done
+
+      - name: Set snapshot version
+        if: ${{ !inputs.release }}
+        working-directory: src/jvm
+        run: |
+          VER=$(mvn -f pom_${{ inputs.framework }}.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
+          mvn -f pom_${{ inputs.framework }}.xml versions:set -DnewVersion="${VER}-SNAPSHOT" -DgenerateBackupPoms=false
+
+      # Maven Central answers 429 (too many requests) when many jobs of the same period download from it
+      - name: Package JARs
+        working-directory: src/jvm
+        run: |
+          for i in 1 2 3 4; do
+            clojure -T:build package-jars :framework '"${{ inputs.framework }}"' && break
+            if [ "$i" -eq 4 ]; then exit 1; fi
+            echo "Attempt $i failed: waiting before the next one"; sleep $((i * 20))
+          done
+
+      - name: Deploy ${{ inputs.framework }} to Maven Central
+        working-directory: src/jvm
+        run: mvn -f pom_${{ inputs.framework }}.xml --no-transfer-progress --batch-mode deploy
+        env:
+          MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME_CHANGE_2025 }}
+          MAVEN_CENTRAL_TOKEN: ${{ secrets.MAVEN_CENTRAL_TOKEN_CHANGE_2025 }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+          GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+
+      - name: Deploy release to Clojars
+        if: ${{ env.HAS_CLOJARS == 'true' }}
+        env:
+          CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
+          CLOJARS_TOKEN: ${{ secrets.CLOJARS_DEPLOY_TOKEN }}
+        run: |
+          VER=$(mvn -f src/jvm/pom_${{ inputs.framework }}.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
+          ART=$(mvn -f src/jvm/pom_${{ inputs.framework }}.xml help:evaluate -Dexpression=project.artifactId -q -DforceStdout)
+          # credentials are read from the environment by Maven; the step runs in the root of the repository,
+          # where there is no pom.xml, so the Central publishing plugin is not involved
+          cat > "$RUNNER_TEMP/clojars-settings.xml" <<'SETTINGS'
+          <settings>
+            <servers>
+              <server>
+                <id>clojars</id>
+                <username>${env.CLOJARS_USERNAME}</username>
+                <password>${env.CLOJARS_TOKEN}</password>
+              </server>
+            </servers>
+          </settings>
+          SETTINGS
+          mvn -s "$RUNNER_TEMP/clojars-settings.xml" --no-transfer-progress --batch-mode deploy:deploy-file \
+            -Dfile=src/jvm/target/${ART}-${VER}.jar \
+            -DpomFile=src/jvm/pom_${{ inputs.framework }}.xml \
+            -DrepositoryId=clojars \
+            -Durl=https://repo.clojars.org
+
+      - name: Upload JAR to GitHub Release
+        if: ${{ inputs.release }}
+        run: |
+          VER=$(mvn -f src/jvm/pom_${{ inputs.framework }}.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
+          ART=$(mvn -f src/jvm/pom_${{ inputs.framework }}.xml help:evaluate -Dexpression=project.artifactId -q -DforceStdout)
+          gh release upload ${{ github.event.release.tag_name }} ./src/jvm/target/${ART}-${VER}.jar
+        env:
+          GH_TOKEN: ${{ github.token }}

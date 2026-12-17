@@ -22,9 +22,10 @@
 
 (ns generics.GenericComparisonDelegateSortsAList
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs])
+  (:require [clojurenet.GenericSupport :as gs]
+            [clojurenet.ClojureNet :as cljnet])
   (:import [java.util.concurrent.atomic AtomicInteger]
-           [org.mases.jcobridge.netreflection IJCOBridgeReflected JCORefOut JCOReflector]
+           [org.mases.jcobridge.netreflection IJCOBridgeReflected JCORefOut]
            [system Comparison_1 Console Environment UInt32]
            [system.collections.generic Dictionary_2 List_1]))
 
@@ -145,7 +146,7 @@
       (throw (AssertionError. "Plain Java types must not satisfy the IJCOBridgeReflected bound")))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-comparison-delegate-sorts-a-list)
     (test-native-types-in-generic-members)

@@ -21,7 +21,8 @@
 ;;  SOFTWARE.
 
 (ns hierarchy.HelloInterfaces
-  (:import (org.mases.jcobridge.netreflection JCOReflector NetObject)
+  (:require [clojurenet.ClojureNet :as cljnet])
+  (:import (org.mases.jcobridge.netreflection NetObject)
            (system Console Environment)
            (system.collections IDictionary IList SortedList))
   (:gen-class
@@ -29,7 +30,7 @@
    :main true))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     ;; Create and populate a sorted array
     (let [sr (SortedList.)]

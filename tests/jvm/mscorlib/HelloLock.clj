@@ -21,15 +21,16 @@
 ;;  SOFTWARE.
 
 (ns mscorlib.HelloLock
+  (:require [clojurenet.ClojureNet :as cljnet])
   (:import (java.util.concurrent.atomic AtomicBoolean)
-           (org.mases.jcobridge.netreflection JCORefOut JCOReflector)
+           (org.mases.jcobridge.netreflection JCORefOut)
            (system.threading Monitor))
   (:gen-class
    :name mscorlib.HelloLock
    :main true))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (let [object     (system.Object.)
           lockTaken  (AtomicBoolean. false)]
