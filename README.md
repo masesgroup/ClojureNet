@@ -30,15 +30,18 @@ To use a different JCOReflector version, declare `com.masesgroup/jcoreflector_ne
 
 ## Using the runtime
 
-The runtime is extracted from the JCOReflector jar into the `runtime` folder of the working directory. These options are available from JCOReflector 2.0.1.0 (see "Preparing the runtime" in its documentation).
+The runtime is extracted from the JCOReflector jar into the `runtime` folder of the working directory, in two steps.
 
 ```bash
-# 1. once: prepare the runtime; it prints the folder (./runtime)
-java -cp "$(clojure -Spath | tr ':' '\n' | grep -m1 jcoreflector_)" org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt
+# 1. once: extract the runtime (JCOBridge.jar and the native libraries) into ./runtime
+mkdir -p runtime
+java -cp "$(clojure -Spath)" clojure.main -e "(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))"
 
 # 2. start the application with JCOBridge.jar in the classpath
-clojure -M:runtime -m my.main -preparedefaultrtandrun
+clojure -M:runtime -m my.main
 ```
+
+`initRT` extracts the runtime and then initializes JCOBridge, which is not in the classpath yet: the call ends with an error, which the code above ignores, but the files are already extracted. Check that `runtime/JCOBridge.jar` exists. The native libraries are found next to it.
 
 The `runtime` alias adds `runtime/JCOBridge.jar` to the classpath; it must be defined in the `deps.edn` of the application, and used only after step 1:
 
@@ -46,11 +49,13 @@ The `runtime` alias adds `runtime/JCOBridge.jar` to the classpath; it must be de
 {:aliases {:runtime {:extra-paths ["runtime/JCOBridge.jar"]}}}
 ```
 
-The main function must pass its arguments to JCOReflector, which interprets `-preparedefaultrtandrun` and the other options:
+The main function can pass its arguments to JCOReflector, which hands them to JCOBridge:
 
 ```clojure
 (JCOReflector/init (into-array String args))
 ```
+
+Add `runtime/` and `JCOReflector.log` to the files ignored by the version control.
 
 ## Generics
 
@@ -72,7 +77,7 @@ The sources live in `src/jvm`. The poms (`pom_<framework>.xml`) are the source o
 ```
 cd src/jvm
 clj -T:build package-jars :framework '"net10.0"'   # jar, sources and javadoc under target/
-clj -M:net10.0:runtime                             # REPL with the net10.0 runtime, after preparing the runtime
+clj -M:net10.0:runtime                             # REPL with the net10.0 runtime, after extracting the runtime
 ```
 
 ## Tests
@@ -85,10 +90,10 @@ The version of JCOReflector used by the build and by the tests is the property `
 
 ```bash
 # tests: the build.clj task reads JCOREFLECTOR_VERSION, if not empty, instead of the property
-JCOREFLECTOR_VERSION=2.0.1.0-SNAPSHOT clojure -T:build classpath :framework '"net10.0"'
+JCOREFLECTOR_VERSION=<version> clojure -T:build classpath :framework '"net10.0"'
 
 # Maven
-mvn -f pom_net10.0.xml -Djcoreflector.version=2.0.1.0-SNAPSHOT verify
+mvn -f pom_net10.0.xml -Djcoreflector.version=<version> verify
 ```
 
 The workflow `build_and_test.yaml`, when started manually, has the input `JCOReflectorVersion` for the same purpose. The aliases of `deps.edn` (`:net462`, `:net10.0`, `:net11.0`) are only for the REPL: `deps.edn` is data and cannot use properties, so their versions are kept equal to the poms by hand.

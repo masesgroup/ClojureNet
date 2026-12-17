@@ -1,10 +1,6 @@
 {:paths ["clojure"]
  :deps {org.clojure/clojure {:mvn/version "1.12.8"}}
 
- ;; TRIAL: the runtime preparation options of JCOReflector are in the 2.0.1.0 snapshots.
- ;; Remove it when 2.0.1.0 is released (and use the released version below).
- :mvn/repos {"central-snapshots" {:url "https://central.sonatype.com/repository/maven-snapshots/"}}
-
  :aliases
  {;; One alias per .NET runtime, for the REPL. The reference for the version of JCOReflector is the property
   ;; jcoreflector.version of the poms (Dependabot updates it): the classpath task of build.clj, used by the
@@ -13,8 +9,8 @@
   :net10.0 {:extra-deps {com.masesgroup/jcoreflector_net10.0 {:mvn/version "2.0.1.0-SNAPSHOT"}}}
   :net11.0 {:extra-deps {com.masesgroup/jcoreflector_net11.0 {:mvn/version "2.0.1.0-SNAPSHOT"}}}
 
-  ;; JCOBridge.jar extracted by "JCOReflector -preparedefaultrt" (see the README): add it to the classpath
-  ;; only after the runtime has been prepared
+  ;; JCOBridge.jar extracted into ./runtime (see the README): add it to the classpath only after
+  ;; the runtime has been extracted
   :runtime {:extra-paths ["runtime/JCOBridge.jar"]}
 
   ;; The tests (../../tests/jvm) are outside the project: they are added to the classpath by the

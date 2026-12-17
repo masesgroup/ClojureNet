@@ -65,8 +65,8 @@ jobs:
           CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
           CLOJARS_TOKEN: ${{ secrets.CLOJARS_DEPLOY_TOKEN }}
         run: |
-          VER=$(mvn -f pom_${{ matrix.framework }}.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
-          ART=$(mvn -f pom_${{ matrix.framework }}.xml help:evaluate -Dexpression=project.artifactId -q -DforceStdout)
+          VER=$(mvn -f pom.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
+          ART=$(mvn -f pom.xml help:evaluate -Dexpression=project.artifactId -q -DforceStdout)
           # credentials are read from the environment by Maven; no project pom is used here
           # (src/jvm has no pom.xml), so the Central publishing plugin is not involved
           cat > "$RUNNER_TEMP/clojars-settings.xml" <<'SETTINGS'
@@ -89,8 +89,8 @@ jobs:
       - name: Upload JAR to GitHub Release
         working-directory: src/jvm
         run: |
-          VER=$(mvn -f pom_${{ matrix.framework }}.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
-          ART=$(mvn -f pom_${{ matrix.framework }}.xml help:evaluate -Dexpression=project.artifactId -q -DforceStdout)
+          VER=$(mvn -f pom.xml help:evaluate -Dexpression=project.version -q -DforceStdout)
+          ART=$(mvn -f pom.xml help:evaluate -Dexpression=project.artifactId -q -DforceStdout)
           gh release upload ${{ github.event.release.tag_name }} ./target/${ART}-${VER}.jar
         env:
           GH_TOKEN: ${{ github.token }}

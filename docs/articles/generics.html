@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Generics support | MASES Group - ClojureNet </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Generics support | MASES Group - ClojureNet ">
+      <meta name="description" content="How to use the generic .NET types reflected by JCOReflector from Clojure, with the clojurenet.GenericSupport helper, and what to expect from them.">
+      
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/generics.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="generics-support">Generics support</h1>
+
+<div class="NOTE">
+<h5>Note</h5>
+<p>Support for .NET generic types and members is an experimental feature of <a href="https://jcoreflector.masesgroup.com/articles/generics.html">JCOReflector</a>: the published artifacts are generated with it enabled, and this article describes how to use the generated classes from Clojure. The details of the generation, the exclusions and the known gaps are in the JCOReflector article.</p>
+</div>
+<h2 id="why-clojure-needs-a-helper">Why Clojure needs a helper</h2>
+<p>A reflected generic .NET type (for example <code>List&lt;T&gt;</code>) becomes a parameterized Java class (<code>List_1&lt;T extends IJCOBridgeReflected&gt;</code>). .NET generics are <em>reified</em>, while Java generics are <em>erased</em>: to know which closed type it must allocate on the .NET side, JCOReflector reads the type arguments from the generic <code>Signature</code> attribute of the superclass of the instance. In Java the instance is created as an anonymous subclass, <code>new List_1&lt;Foo&gt;(){}</code> (note the trailing <code>{}</code>): the JVM keeps the generic information on the supertype of an anonymous subclass, even though it discards it everywhere else.</p>
+<p>That idiom cannot be written in Clojure. <code>proxy</code>, <code>reify</code> and <code>gen-class</code> generate classes, but none of them writes the generic <code>Signature</code> attribute of the superclass. A subclass produced by those forms looks, to the reflection code, like a raw <code>List_1</code>: the type argument is lost and instantiating a generic class fails, as it does in Java when the trailing <code>{}</code> is omitted.</p>
+<p>ClojureNet fills that gap with the namespace <code>clojurenet.GenericSupport</code>, which generates at runtime the same kind of class <code>javac</code> emits for an anonymous generic subclass.</p>
+<h2 id="the-new-generic-function">The <code>new-generic</code> function</h2>
+<pre><code class="lang-clojure">(require '[clojurenet.GenericSupport :as gs])
+
+(gs/new-generic super type-args)
+(gs/new-generic super type-args impls)
+</code></pre>
+<ul>
+<li><code>super</code> is the generated generic class to instantiate, for example <code>List_1</code> or <code>Comparison_1</code>.</li>
+<li><code>type-args</code> is a vector of classes, one for each type parameter, for example <code>[system.Object]</code>. Each one must satisfy the <code>IJCOBridgeReflected</code> bound: see <a href="#what-to-expect-from-the-generic-classes">What to expect from the generic classes</a>.</li>
+<li><code>impls</code> is an optional map from a method name to the Clojure function that implements it, for example <code>{&quot;Invoke&quot; (fn [x y] 0)}</code>. It is meant for delegates and for the classes whose virtual methods must be overridden from Clojure. The function receives the boxed arguments of the method.</li>
+</ul>
+<p>The return value is an instance of a public subclass of <code>super</code>, with a no-argument constructor and the <code>Signature</code> attribute <code>Super&lt;TypeArg1, ...&gt;</code>.</p>
+<h2 id="examples">Examples</h2>
+<pre><code class="lang-clojure">(ns example
+  (:require [clojurenet.GenericSupport :as gs])
+  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected]
+           [system Comparison_1]
+           [system.collections.generic Dictionary_2 List_1]))
+
+;; a List&lt;System.Object&gt;
+(let [^List_1 lst (gs/new-generic List_1 [system.Object])
+      a (system.Object.)]
+  ;; see &quot;Overload resolution&quot; below for the type hint
+  (.Add lst ^IJCOBridgeReflected a)
+  (.getCount lst))                              ; =&gt; 1
+
+;; a Dictionary&lt;System.Object, System.Object&gt;: one type argument for each type parameter
+(let [^Dictionary_2 dict (gs/new-generic Dictionary_2 [system.Object system.Object])]
+  (.Add dict ^IJCOBridgeReflected (system.Object.) ^IJCOBridgeReflected (system.Object.))
+  (.getCount dict))                             ; =&gt; 1
+
+;; a Comparison&lt;System.Object&gt; delegate implemented by a Clojure function
+(def comparison
+  (gs/new-generic Comparison_1 [system.Object]
+                  {&quot;Invoke&quot; (fn [x y] 0)}))
+</code></pre>
+<p>A generic delegate is created in the same way as a generic class: the helper is all that is needed, whichever base class is involved. The delegate can be passed to the .NET methods that take it, for example <code>List&lt;T&gt;.Sort</code>: this call is the one that needs the selection by reflection described in <a href="#limits-of-the-helper">Overload resolution</a>, because Clojure would bind it to <code>Sort(IComparer_1)</code>:</p>
+<pre><code class="lang-clojure">(let [sort-method (.getMethod List_1 &quot;Sort&quot; (into-array Class [Comparison_1]))]
+  (try
+    (.invoke sort-method lst (object-array [comparison]))
+    (catch java.lang.reflect.InvocationTargetException e
+      (throw (.getCause e)))))
+</code></pre>
+<p>The tests in <code>tests/jvm/generics</code> are complete, runnable examples of these idioms.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>The helper builds the bytecode of the subclass with the ASM copy that ships inside Clojure (<code>clojure.asm</code>), so it needs no extra dependency:</p>
+<ul>
+<li>The class has a public no-argument constructor that calls the one of the superclass, and a public field <code>impl</code> that holds a Clojure function.</li>
+<li>For every method named in <code>impls</code>, the helper looks for the overridable method in the hierarchy of the superclass (public or protected, not static, not final; bridge and synthetic methods are skipped) and overrides it. The override boxes the arguments, calls <code>impl</code> with the name of the method and the array of the arguments, and converts the result back to the declared return type: <code>void</code> discards it, <code>boolean</code> and <code>char</code> are unboxed, the other primitives go through <code>java.lang.Number</code>, and reference types are cast. A <code>Comparison&lt;T&gt;</code> delegate receives therefore two objects and must return a number, converted to <code>int</code>.</li>
+<li>The generated classes are cached for each combination of superclass, type arguments and overridden method names, so repeated calls with the same shape reuse a single class.</li>
+<li>The generated class is defined <strong>in the same package and class loader as the superclass</strong>, and is named <code>&lt;package of the superclass&gt;.DynamicGeneratedN</code> (for example <code>system.collections.generic.DynamicGenerated1</code>). This is required: when an instance crosses the bridge, JCOBridge resolves the class by name to read its generic signature and to decide which .NET type to allocate. On Java 9 and later the class is defined with <code>MethodHandles.Lookup.defineClass</code>; a reflective fallback on <code>ClassLoader.defineClass</code> exists for Java 8.</li>
+</ul>
+<h2 id="what-to-expect-from-the-generic-classes">What to expect from the generic classes</h2>
+<p>The rules are those of the classes generated by JCOReflector, and they are the same for every language. The ones that matter most when writing Clojure:</p>
+<ul>
+<li><strong>Naming.</strong> A generic type has the suffix <code>_&lt;number of type parameters&gt;</code> (<code>List_1</code>, <code>Dictionary_2</code>), to distinguish types with the same name and a different number of parameters.</li>
+<li><strong>Type arguments are reflected classes.</strong> Every type parameter is bounded by <code>IJCOBridgeReflected</code>, the marker interface of the generated classes, and this is what allows the type argument to cross the bridge. A plain Java type, such as <code>java.lang.String</code>, or a Java primitive cannot be a type argument: <code>System.String</code> and the native-mapped .NET primitives are mapped onto them. A value type that has no Java equivalent, such as <code>UInt32</code>, is a generated class and can be a type argument; the wrappers of the other primitives are <code>system.Boolean</code>, <code>system.Byte</code>, <code>system.Double</code>, <code>system.Float</code>, <code>system.Int16</code>, <code>system.Int32</code> and <code>system.Int64</code>.</li>
+<li><strong>Raw types.</strong> When a .NET type fixes a type argument that the bound does not allow (for example <code>KeyedCollection&lt;string, TItem&gt;</code>), the reference is generated without type arguments: the class is usable, but loses the type information on that reference.</li>
+<li><strong>Exceptions are not generic.</strong> A .NET generic exception is generated as a plain class, and the member that would return the type parameter returns <code>IJCOBridgeReflected</code>.</li>
+<li><strong><code>ref</code> and <code>out</code> parameters</strong> are passed through <code>JCORefOut</code>, with an existing instance supplied by the caller. The result of the call comes back through that instance.</li>
+<li><strong>What is not reflected.</strong> The <code>ref struct</code> types (<code>Span&lt;T&gt;</code>, ...), the &quot;generic math&quot; interfaces of <code>System.Numerics</code>, the members with a method-level type parameter, the static members that use a type parameter of the class, and the members that would collide after the erasure are not reflected, because Java has no way to represent them.</li>
+<li><strong>Constraints.</strong> The <code>where</code> constraints of a .NET generic are not reflected: they are enforced by the CLR when the closed type is built, so a violation is reported at runtime.</li>
+</ul>
+<p>The members of a class mirror the framework the artifact was generated from: a member that does not exist on .NET Framework, such as <code>Dictionary&lt;TKey,TValue&gt;.TryAdd</code>, is not offered by the <code>net462</code> artifact.</p>
+<h2 id="limits-of-the-helper">Limits of the helper</h2>
+<ul>
+<li><strong>No-argument constructor only.</strong> <code>new-generic</code> calls the constructor without arguments of the generated class: the constructors with arguments, such as the one of <code>Dictionary&lt;TKey,TValue&gt;</code> that takes a capacity, are not reachable through it.</li>
+<li><strong>Plain type arguments only.</strong> The generated <code>Signature</code> lists every type argument as a simple class, so a parameterized type argument (<code>List&lt;List&lt;Foo&gt;&gt;</code>) cannot be expressed. JCOReflector agrees: it throws an <code>IllegalArgumentException</code> (&quot;unsupported generic argument&quot;) for anything that is not a plain class.</li>
+<li><strong>Overrides are selected by name.</strong> If several overridable methods have the same name, the helper picks the first non-bridge one it finds in the hierarchy: one entry of <code>impls</code> cannot target a specific overload.</li>
+<li><strong>Overload resolution.</strong> Clojure sees only the erased signatures, so a call that <code>javac</code> resolves through the generic parameter (<code>Add(T)</code>) can be bound by Clojure to a more specific overload, for example an explicit-interface <code>Add(...)</code>, which throws <code>UnsupportedOperationException</code>. Hinting the arguments as <code>IJCOBridgeReflected</code>, as in the examples, forces the intended overload. When no hint is enough (<code>List_1.Sort</code> with a <code>Comparison_1</code>), select the method by reflection.</li>
+<li><strong>Instances only.</strong> The helper does not make reachable the static members or the method-level type parameters that JCOReflector does not reflect.</li>
+<li><strong>It may change.</strong> The helper is new and the generics support of JCOReflector is experimental.</li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/generics.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <script type="text/javascript">document.write('<div style="text-align: center;">Copyright © 2022 - ' + new Date().getFullYear() + ' MASES s.r.l. | Via San Cesidio 16 - San Valentino in A.C. - PE | P.I. 01932310681</div>');</script>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
