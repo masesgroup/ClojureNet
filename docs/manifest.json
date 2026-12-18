@@ -1,6 +1,6 @@
 {
   "docfx_version": "2.82.0+313077c44426d596596696a799f0d672bf347920",
-  "source_base_path": "/home/runner/work/ClojureNet/ClojureNet/src/documentation",
+  "source_base_path": "/home/runner/work/NetClj/NetClj/src/documentation",
   "xrefmap": "xrefmap.yml",
   "files": [
     {

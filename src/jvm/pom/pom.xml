@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Reference POM of ClojureNet. It is NOT built directly: `clojure -T:build generate-poms` (build.clj)
+  Reference POM of NetClj. It is NOT built directly: `clojure -T:build generate-poms` (build.clj)
   derives from it one pom_<framework>.xml per .NET framework (git-ignored), used by CI to build and deploy.
   - POM_FRAMEWORK_PLACEHOLDER / POM_FRAMEWORK_NAME_PLACEHOLDER are replaced for each framework
   - the jcoreflector dependency below is the net462 one, because it is always published together with the
@@ -13,13 +13,13 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<groupId>com.masesgroup</groupId>
-	<artifactId>clojurenet_POM_FRAMEWORK_PLACEHOLDER</artifactId>
+	<artifactId>netclj_POM_FRAMEWORK_PLACEHOLDER</artifactId>
 	<version>0.1.0.0</version>
 	<packaging>jar</packaging>
 
-	<name>ClojureNet (POM_FRAMEWORK_NAME_PLACEHOLDER)</name>
+	<name>NetClj (POM_FRAMEWORK_NAME_PLACEHOLDER)</name>
 	<description>Clojure runtime support and generics bridge for POM_FRAMEWORK_NAME_PLACEHOLDER via JCOReflector</description>
-	<url>https://github.com/masesgroup/ClojureNet</url>
+	<url>https://github.com/masesgroup/NetClj</url>
 
 	<licenses>
 		<license>
@@ -30,14 +30,14 @@
 	</licenses>
 
 	<issueManagement>
-		<url>https://github.com/masesgroup/ClojureNet</url>
+		<url>https://github.com/masesgroup/NetClj</url>
 		<system>GitHub Issues</system>
 	</issueManagement>
 
 	<scm>
-		<url>https://github.com/masesgroup/ClojureNet</url>
-		<connection>scm:git:https://github.com/masesgroup/ClojureNet.git</connection>
-		<developerConnection>scm:git:ssh://git@github.com/masesgroup/ClojureNet.git</developerConnection>
+		<url>https://github.com/masesgroup/NetClj</url>
+		<connection>scm:git:https://github.com/masesgroup/NetClj.git</connection>
+		<developerConnection>scm:git:ssh://git@github.com/masesgroup/NetClj.git</developerConnection>
 	</scm>
 
 	<developers>

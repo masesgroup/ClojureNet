@@ -2,10 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-      <title>Generics support | MASES Group - ClojureNet </title>
+      <title>Generics support | MASES Group - NetClj </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Generics support | MASES Group - ClojureNet ">
-      <meta name="description" content="How to use the generic .NET types reflected by JCOReflector from Clojure, with the clojurenet.GenericSupport helper, and what to expect from them.">
+      <meta name="title" content="Generics support | MASES Group - NetClj ">
+      <meta name="description" content="How to use the generic .NET types reflected by JCOReflector from Clojure, with the netclj.GenericSupport helper, and what to expect from them.">
       
       <link rel="icon" href="../images/favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/generics.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/masesgroup/NetClj/blob/master/src/documentation/articles/generics.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -100,9 +100,9 @@
 <h2 id="why-clojure-needs-a-helper">Why Clojure needs a helper</h2>
 <p>A reflected generic .NET type (for example <code>List&lt;T&gt;</code>) becomes a parameterized Java class (<code>List_1&lt;T extends IJCOBridgeReflected&gt;</code>). .NET generics are <em>reified</em>, while Java generics are <em>erased</em>: to know which closed type it must allocate on the .NET side, JCOReflector reads the type arguments from the generic <code>Signature</code> attribute of the superclass of the instance. In Java the instance is created as an anonymous subclass, <code>new List_1&lt;Foo&gt;(){}</code> (note the trailing <code>{}</code>): the JVM keeps the generic information on the supertype of an anonymous subclass, even though it discards it everywhere else.</p>
 <p>That idiom cannot be written in Clojure. <code>proxy</code>, <code>reify</code> and <code>gen-class</code> generate classes, but none of them writes the generic <code>Signature</code> attribute of the superclass. A subclass produced by those forms looks, to the reflection code, like a raw <code>List_1</code>: the type argument is lost and instantiating a generic class fails, as it does in Java when the trailing <code>{}</code> is omitted.</p>
-<p>ClojureNet fills that gap with the namespace <code>clojurenet.GenericSupport</code>, which generates at runtime the same kind of class <code>javac</code> emits for an anonymous generic subclass.</p>
+<p>NetClj fills that gap with the namespace <code>netclj.GenericSupport</code>, which generates at runtime the same kind of class <code>javac</code> emits for an anonymous generic subclass.</p>
 <h2 id="the-new-generic-function">The <code>new-generic</code> function</h2>
-<pre><code class="lang-clojure">(require '[clojurenet.GenericSupport :as gs])
+<pre><code class="lang-clojure">(require '[netclj.GenericSupport :as gs])
 
 (gs/new-generic super type-args)
 (gs/new-generic super type-args impls)
@@ -115,7 +115,7 @@
 <p>The return value is an instance of a public subclass of <code>super</code>, with a no-argument constructor and the <code>Signature</code> attribute <code>Super&lt;TypeArg1, ...&gt;</code>.</p>
 <h2 id="examples">Examples</h2>
 <pre><code class="lang-clojure">(ns example
-  (:require [clojurenet.GenericSupport :as gs])
+  (:require [netclj.GenericSupport :as gs])
   (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected]
            [system Comparison_1]
            [system.collections.generic Dictionary_2 List_1]))
@@ -178,7 +178,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/generics.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/masesgroup/NetClj/blob/master/src/documentation/articles/generics.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

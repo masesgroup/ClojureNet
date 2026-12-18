@@ -22,9 +22,9 @@
 
 (ns generics.GenericConstructedEventHandlerTypeIsResolved
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs]
+  (:require [netclj.GenericSupport :as gs]
             [generics.TestSupport :as ts]
-            [clojurenet.ClojureNet :as cljnet])
+            [netclj.NetClj :as cljnet])
   (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Console Environment EventHandler_1 Progress_1]))
 

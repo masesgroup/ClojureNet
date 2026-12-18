@@ -2,10 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-      <title>Using ClojureNet | MASES Group - ClojureNet </title>
+      <title>Using NetClj | MASES Group - NetClj </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Using ClojureNet | MASES Group - ClojureNet ">
-      <meta name="description" content="How to add the ClojureNet artifacts to a project, how to prepare and initialize the runtime, and how to use the .NET classes from Clojure.">
+      <meta name="title" content="Using NetClj | MASES Group - NetClj ">
+      <meta name="description" content="How to add the NetClj artifacts to a project, how to prepare and initialize the runtime, and how to use the .NET classes from Clojure.">
       
       <link rel="icon" href="../images/favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/usage.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/masesgroup/NetClj/blob/master/src/documentation/articles/usage.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -91,11 +91,11 @@
         </div>
 
         <article data-uid="">
-<h1 id="using-clojurenet">Using ClojureNet</h1>
+<h1 id="using-netclj">Using NetClj</h1>
 
-<p>This article covers the three things needed to work with ClojureNet: using the artifacts published on Maven Central, preparing and initializing the runtime, and using the .NET classes from Clojure.</p>
+<p>This article covers the three things needed to work with NetClj: using the artifacts published on Maven Central, preparing and initializing the runtime, and using the .NET classes from Clojure.</p>
 <h2 id="using-the-artifacts-published-on-maven-central">Using the artifacts published on Maven Central</h2>
-<p>ClojureNet publishes one artifact for each .NET flavor, all in the <code>com.masesgroup</code> group. They differ only in the artifact id, like the <a href="https://jcoreflector.masesgroup.com/">JCOReflector</a> artifacts they depend on:</p>
+<p>NetClj publishes one artifact for each .NET flavor, all in the <code>com.masesgroup</code> group. They differ only in the artifact id, like the <a href="https://jcoreflector.masesgroup.com/">JCOReflector</a> artifacts they depend on:</p>
 <table>
 <thead>
 <tr>
@@ -107,26 +107,26 @@
 <tbody>
 <tr>
 <td style="text-align: left;">.NET Framework (Windows only)</td>
-<td style="text-align: left;"><code>clojurenet_net462</code></td>
-<td style="text-align: center;"><a href="https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net462"><img src="https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net462.svg?label=Maven%20Central" alt="Maven Central"></a></td>
+<td style="text-align: left;"><code>netclj_net462</code></td>
+<td style="text-align: center;"><a href="https://central.sonatype.com/artifact/com.masesgroup/netclj_net462"><img src="https://img.shields.io/maven-central/v/com.masesgroup/netclj_net462.svg?label=Maven%20Central" alt="Maven Central"></a></td>
 </tr>
 <tr>
 <td style="text-align: left;">.NET 10</td>
-<td style="text-align: left;"><code>clojurenet_net10.0</code></td>
-<td style="text-align: center;"><a href="https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net10.0"><img src="https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net10.0.svg?label=Maven%20Central" alt="Maven Central"></a></td>
+<td style="text-align: left;"><code>netclj_net10.0</code></td>
+<td style="text-align: center;"><a href="https://central.sonatype.com/artifact/com.masesgroup/netclj_net10.0"><img src="https://img.shields.io/maven-central/v/com.masesgroup/netclj_net10.0.svg?label=Maven%20Central" alt="Maven Central"></a></td>
 </tr>
 <tr>
 <td style="text-align: left;">.NET 11</td>
-<td style="text-align: left;"><code>clojurenet_net11.0</code></td>
-<td style="text-align: center;"><a href="https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net11.0"><img src="https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net11.0.svg?label=Maven%20Central" alt="Maven Central"></a></td>
+<td style="text-align: left;"><code>netclj_net11.0</code></td>
+<td style="text-align: center;"><a href="https://central.sonatype.com/artifact/com.masesgroup/netclj_net11.0"><img src="https://img.shields.io/maven-central/v/com.masesgroup/netclj_net11.0.svg?label=Maven%20Central" alt="Maven Central"></a></td>
 </tr>
 </tbody>
 </table>
 <p>With the Clojure CLI, add the dependency for the flavor you want to use to <code>deps.edn</code>:</p>
-<pre><code class="lang-clojure">{:deps {com.masesgroup/clojurenet_net10.0 {:mvn/version &quot;0.1.0&quot;}}}
+<pre><code class="lang-clojure">{:deps {com.masesgroup/netclj_net10.0 {:mvn/version &quot;0.1.0&quot;}}}
 </code></pre>
 <p>and with Leiningen:</p>
-<pre><code class="lang-clojure">[com.masesgroup/clojurenet_net10.0 &quot;0.1.0&quot;]
+<pre><code class="lang-clojure">[com.masesgroup/netclj_net10.0 &quot;0.1.0&quot;]
 </code></pre>
 <p>To work with another framework, change only the artifact id. The Clojure code does not change, as long as the classes it uses exist in the framework you selected.</p>
 <div class="NOTE">
@@ -137,12 +137,12 @@
 <ul>
 <li>Each artifact brings, as a transitive dependency, the JCOReflector artifact of the same flavor: it contains the classes that wrap the .NET types and the JCOBridge runtime. The runtime must be prepared before the first use, see <a href="#preparing-the-runtime">Preparing the runtime</a>.</li>
 <li>The minimum Java version is Java 8, and a .NET runtime matching the artifact must be available on the machine.</li>
-<li>JCOBridge has its own licensing, independent of the MIT license of ClojureNet and JCOReflector: <a href="https://www.jcobridge.com">JCOBridge 2.6.*</a> can be used for free without any obligations. A commercial license must be purchased — or the software uninstalled — if you derive direct or indirect income from its usage.</li>
+<li>JCOBridge has its own licensing, independent of the MIT license of NetClj and JCOReflector: <a href="https://www.jcobridge.com">JCOBridge 2.6.*</a> can be used for free without any obligations. A commercial license must be purchased — or the software uninstalled — if you derive direct or indirect income from its usage.</li>
 </ul>
 <h3 id="using-the-latest-changes-snapshots">Using the latest changes (snapshots)</h3>
 <p>The snapshots of the artifacts are published before each release: use the <code>-SNAPSHOT</code> version of the artifact and add the snapshot repository to the project. Snapshots are not published on Maven Central.</p>
 <pre><code class="lang-clojure">{:mvn/repos {&quot;central-snapshots&quot; {:url &quot;https://central.sonatype.com/repository/maven-snapshots/&quot;}}
- :deps {com.masesgroup/clojurenet_net10.0 {:mvn/version &quot;0.1.0-SNAPSHOT&quot;}}}
+ :deps {com.masesgroup/netclj_net10.0 {:mvn/version &quot;0.1.0-SNAPSHOT&quot;}}}
 </code></pre>
 <div class="WARNING">
 <h5>Warning</h5>
@@ -151,7 +151,7 @@
 <h2 id="initializing-the-runtime">Initializing the runtime</h2>
 <p>The main function of the application passes its command-line arguments to JCOReflector:</p>
 <pre><code class="lang-clojure">(ns my.main
-  (:require [clojurenet.ClojureNet :as net])
+  (:require [netclj.NetClj :as net])
   (:import [system Console]))
 
 (defn -main [&amp; args]
@@ -159,7 +159,7 @@
   (Console/WriteLine &quot;Hello from .NET&quot;))
 </code></pre>
 <p>Once the runtime files are available (see below), no other initialization is needed. JCOReflector starts everything the first time a reflected class is used: at that moment it initializes JCOBridge, which loads the CLR in the same process, and then serves every following request.</p>
-<p><code>clojurenet.ClojureNet/init</code> forwards the arguments to <code>JCOReflector.init</code> (calling it directly is equivalent), which starts by storing the command-line arguments of the application, as <code>setCommandLineArgs</code> does, and interprets the options of JCOReflector it knows. The arguments are handed to JCOBridge when the runtime initializes, so the call must come before the first use of a reflected class; once the runtime is initialized, the call is silently ignored. The call is optional: without it JCOBridge receives no arguments. The other settings of JCOReflector are described in <a href="https://jcoreflector.masesgroup.com/articles/usage.html">Using JCOReflector</a>.</p>
+<p><code>netclj.NetClj/init</code> forwards the arguments to <code>JCOReflector.init</code> (calling it directly is equivalent), which starts by storing the command-line arguments of the application, as <code>setCommandLineArgs</code> does, and interprets the options of JCOReflector it knows. The arguments are handed to JCOBridge when the runtime initializes, so the call must come before the first use of a reflected class; once the runtime is initialized, the call is silently ignored. The call is optional: without it JCOBridge receives no arguments. The other settings of JCOReflector are described in <a href="https://jcoreflector.masesgroup.com/articles/usage.html">Using JCOReflector</a>.</p>
 <h2 id="preparing-the-runtime">Preparing the runtime</h2>
 <p>The JCOBridge runtime is embedded in the JCOReflector jar as a set of files (<code>JCOBridge.jar</code>, the native libraries, ...) that the JVM cannot load from the classpath. They must be extracted to a folder, and <code>JCOBridge.jar</code> must be in the classpath when the application starts, with the native libraries next to it. This is done in two steps.</p>
 <h3 id="step-1-extract-the-runtime">Step 1: extract the runtime</h3>
@@ -193,12 +193,12 @@ java -cp (clj -Spath) clojure.main -e &quot;(try (org.mases.jcobridge.netreflect
 <p>The classes available depend on the framework of the artifact. The <a href="https://jcoreflector.masesgroup.com/net10.0/index.html">JCOReflector Javadoc</a> of each flavor (<code>net462</code>, <code>net10.0</code>, <code>net11.0</code> in the address) lists them.</p>
 <p>Clojure sees only the erased signatures of the generated generic classes, so the calls of some methods need a type hint, and the instances of the generic classes cannot be created with a plain constructor: see <a href="generics.html">Generics support</a>.</p>
 <h2 id="version-of-jcoreflector">Version of JCOReflector</h2>
-<p>ClojureNet pins the version of JCOReflector it was built and tested with. A project can use another one by declaring it in its own <code>deps.edn</code>: the declaration of the project wins over the transitive one.</p>
+<p>NetClj pins the version of JCOReflector it was built and tested with. A project can use another one by declaring it in its own <code>deps.edn</code>: the declaration of the project wins over the transitive one.</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/usage.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/masesgroup/NetClj/blob/master/src/documentation/articles/usage.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

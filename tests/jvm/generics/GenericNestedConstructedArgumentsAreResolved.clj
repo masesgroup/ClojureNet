@@ -22,7 +22,7 @@
 
 (ns generics.GenericNestedConstructedArgumentsAreResolved
   (:gen-class)
-  (:require [clojurenet.ClojureNet :as cljnet])
+  (:require [netclj.NetClj :as cljnet])
   (:import [java.lang.reflect ParameterizedType TypeVariable]
            [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
            [system Console Environment]

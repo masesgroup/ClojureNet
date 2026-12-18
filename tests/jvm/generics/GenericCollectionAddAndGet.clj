@@ -22,8 +22,8 @@
 
 (ns generics.GenericCollectionAddAndGet
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs]
-            [clojurenet.ClojureNet :as cljnet])
+  (:require [netclj.GenericSupport :as gs]
+            [netclj.NetClj :as cljnet])
   (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected]
            [system Console Environment Guid]
            [system.collections.generic List_1]))

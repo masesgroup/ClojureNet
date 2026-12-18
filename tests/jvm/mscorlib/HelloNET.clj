@@ -22,7 +22,7 @@
 
 (ns mscorlib.HelloNET
   (:gen-class)
-  (:require [clojurenet.ClojureNet :as cljnet])
+  (:require [netclj.NetClj :as cljnet])
   (:import [org.mases.jcobridge.netreflection NetObject]
            [system Console Environment]
            [system.io File FileNotFoundException]

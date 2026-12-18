@@ -20,7 +20,7 @@
 ;;  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ;;  SOFTWARE.
 
-(ns clojurenet.GenericSupport
+(ns netclj.GenericSupport
   "Clojure cannot declare `new List_1<T>() {}`: proxy and gen-class do not write the generic
   Signature attribute of the superclass, which is what JCOReflector reads to learn the type
   arguments. This namespace generates, at runtime, the same kind of class javac produces for
