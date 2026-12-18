@@ -34,7 +34,7 @@ Function.
 
 Forwards the command line arguments to JCOReflector/init, which hands them to JCOBridge.
   `args` is a sequence of strings (the `& args` of -main, possibly nil).
-<p><sub><a href="https://github.com/masesgroup/ClojureNet/blob/master/src/jvm/clojure/clojurenet/ClojureNet.clj#L32-L38">Source</a></sub></p>
+<p><sub><a href="https://github.com/masesgroup/ClojureNet/blob/b17562233bec764879b5b909d2d886d4ff1f687cd0e8b1cf21c8a6fa750c2495/src/jvm/clojure/clojurenet/ClojureNet.clj#L32-L38">Source</a></sub></p>
 
 -----
 # <a name="clojurenet.genericsupport">clojurenet.GenericSupport</a>
@@ -62,4 +62,4 @@ Function.
 Creates an instance of an anonymous-like subclass of super parameterized with type-args
   (a vector of classes). impls maps a method name to the fn that implements it, e.g.
   {"Invoke" (fn [x y] 0)}; the fn receives the (boxed) arguments of the method.
-<p><sub><a href="https://github.com/masesgroup/ClojureNet/blob/master/src/jvm/clojure/clojurenet/GenericSupport.clj#L182-L192">Source</a></sub></p>
+<p><sub><a href="https://github.com/masesgroup/ClojureNet/blob/b17562233bec764879b5b909d2d886d4ff1f687cd0e8b1cf21c8a6fa750c2495/src/jvm/clojure/clojurenet/GenericSupport.clj#L182-L192">Source</a></sub></p>
