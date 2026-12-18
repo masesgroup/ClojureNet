@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/intro.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/masesgroup/ClojureNet/blob/1-create-first-project-enforce/src/documentation/articles/intro.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -98,6 +98,7 @@
 <h2 id="what-clojurenet-provides">What ClojureNet provides</h2>
 <ul>
 <li><strong>One artifact for each .NET flavor</strong>: <code>clojurenet_net462</code>, <code>clojurenet_net10.0</code> and <code>clojurenet_net11.0</code>, published on Maven Central. Each one depends on the JCOReflector artifact of the same flavor, so a project declares a single dependency. See <a href="usage.html">Using ClojureNet</a>.</li>
+<li><strong><code>clojurenet.ClojureNet</code></strong>, the entry point of the library: <code>init</code> forwards the command-line arguments of the application to JCOReflector, which initializes JCOBridge. See <a href="usage.html">Using ClojureNet</a>.</li>
 <li><strong><code>clojurenet.GenericSupport</code></strong>, a helper to create the instances of the generic classes and delegates reflected by JCOReflector: Clojure cannot write the anonymous subclass that Java uses to give the type arguments. See <a href="generics.html">Generics support</a>.</li>
 <li><strong>The tests of JCOReflector for Clojure</strong>, in <code>tests/jvm</code>, which are also the examples of the idioms described in the articles.</li>
 </ul>
@@ -114,7 +115,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/intro.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/masesgroup/ClojureNet/blob/1-create-first-project-enforce/src/documentation/articles/intro.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

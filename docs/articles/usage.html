@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/usage.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/masesgroup/ClojureNet/blob/1-create-first-project-enforce/src/documentation/articles/usage.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -151,15 +151,15 @@
 <h2 id="initializing-the-runtime">Initializing the runtime</h2>
 <p>The main function of the application passes its command-line arguments to JCOReflector:</p>
 <pre><code class="lang-clojure">(ns my.main
-  (:import [org.mases.jcobridge.netreflection JCOReflector]
-           [system Console]))
+  (:require [clojurenet.ClojureNet :as net])
+  (:import [system Console]))
 
 (defn -main [&amp; args]
-  (JCOReflector/setCommandLineArgs (into-array String args))
+  (net/init args)
   (Console/WriteLine &quot;Hello from .NET&quot;))
 </code></pre>
 <p>Once the runtime files are available (see below), no other initialization is needed. JCOReflector starts everything the first time a reflected class is used: at that moment it initializes JCOBridge, which loads the CLR in the same process, and then serves every following request.</p>
-<p><code>setCommandLineArgs</code> only stores the command-line arguments of the application. They are handed to JCOBridge when the runtime initializes, so the call must come before the first use of a reflected class; once the runtime is initialized, the call is silently ignored. The call is optional: without it JCOBridge receives no arguments. The other settings of JCOReflector are described in <a href="https://jcoreflector.masesgroup.com/articles/usage.html">Using JCOReflector</a>.</p>
+<p><code>clojurenet.ClojureNet/init</code> forwards the arguments to <code>JCOReflector.init</code> (calling it directly is equivalent), which starts by storing the command-line arguments of the application, as <code>setCommandLineArgs</code> does, and interprets the options of JCOReflector it knows. The arguments are handed to JCOBridge when the runtime initializes, so the call must come before the first use of a reflected class; once the runtime is initialized, the call is silently ignored. The call is optional: without it JCOBridge receives no arguments. The other settings of JCOReflector are described in <a href="https://jcoreflector.masesgroup.com/articles/usage.html">Using JCOReflector</a>.</p>
 <h2 id="preparing-the-runtime">Preparing the runtime</h2>
 <p>The JCOBridge runtime is embedded in the JCOReflector jar as a set of files (<code>JCOBridge.jar</code>, the native libraries, ...) that the JVM cannot load from the classpath. They must be extracted to a folder, and <code>JCOBridge.jar</code> must be in the classpath when the application starts, with the native libraries next to it. This is done in two steps.</p>
 <h3 id="step-1-extract-the-runtime">Step 1: extract the runtime</h3>
@@ -198,7 +198,7 @@ java -cp (clj -Spath) clojure.main -e &quot;(try (org.mases.jcobridge.netreflect
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/usage.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/masesgroup/ClojureNet/blob/1-create-first-project-enforce/src/documentation/articles/usage.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
