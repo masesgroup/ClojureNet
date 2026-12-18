@@ -14,6 +14,65 @@ The `netclj.NetClj` namespace initializes the runtime, and `netclj.GenericSuppor
 - [Generics support (experimental)](articles/generics.md)
 - [Professional support](articles/support.md)
 
+## Artifacts
+
+One artifact per supported .NET runtime, like JCOReflector. Each one brings the matching `jcoreflector_*` artifact as a transitive dependency.
+
+| Target | Artifact | Maven Central | Clojars |
+|:--|:--|:--:|:--:|
+| **.NET Framework 4.6.2+** | `com.masesgroup/clojurenet_net462` | [![Maven Central](https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net462.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net462) | [![Clojars](https://img.shields.io/clojars/v/com.masesgroup/clojurenet_net462.svg?label=Clojars)](https://clojars.org/com.masesgroup/clojurenet_net462) |
+| **.NET 10** | `com.masesgroup/clojurenet_net10.0` | [![Maven Central](https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net10.0.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net10.0) | [![Clojars](https://img.shields.io/clojars/v/com.masesgroup/clojurenet_net10.0.svg?label=Clojars)](https://clojars.org/com.masesgroup/clojurenet_net10.0) |
+| **.NET 11** | `com.masesgroup/clojurenet_net11.0` | [![Maven Central](https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net11.0.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net11.0) | [![Clojars](https://img.shields.io/clojars/v/com.masesgroup/clojurenet_net11.0.svg?label=Clojars)](https://clojars.org/com.masesgroup/clojurenet_net11.0) |
+
+## Runtime engine
+
+ClojureNet is built on JCOReflector, which uses [JCOBridge](https://www.jcobridge.com), and its [features](https://www.jcobridge.com/features/), to obtain many benefits:
+* **Cyber-security**: 
+  * [JVM™](https://en.wikipedia.org/wiki/Java_virtual_machine) and [CLR, or CoreCLR,](https://en.wikipedia.org/wiki/Common_Language_Runtime) runs in the same process, but are insulated from each other;
+  * JCOBridge does not make any code injection into CLR or JVM™;
+  * JCOBridge does not use any other communication mechanism than JNI;
+  * JVM™ inherently inherits the cyber-security levels of running .NET (CLR);
+* **Direct access the CLR from any JVM™ application**:
+  * No need to learn new APIs: we try to expose the same .NET APIs in Java™ style;
+  * No extra validation cycle: bug fix, improvements, new features are immediately available;
+  * Documentation is shared.
+
+> [!NOTE]
+> [JCOBridge 2.6.\*](https://www.jcobridge.com) can be used for free without any obligations. A commercial license must be purchased — or the software uninstalled — if you derive direct or indirect income from its usage.
+
+### Supported Versions
+
+**Java:**
+- ✅ Java 8 (JRE 1.8.0_161 or later)
+- ✅ Java 11 (LTS)
+- ✅ Java 17 (LTS)
+- ✅ Java 21 (LTS)
+- ✅ Java 25 (LTS)
+
+**Note:** Works with Oracle JDK, OpenJDK, Amazon Corretto, Azul Zulu, and other compatible distributions.
+
+**.NET:**
+- .NET Framework 4.6.2+
+- .NET 10, 11
+
+**Note for Java 8 Users:**
+ClojureNet, through JCOReflector, enables modernization of Java 8 applications by providing access 
+to cutting-edge .NET libraries without requiring Java runtime upgrades. Oracle 
+Extended Support for Java 8 runs until December 2030.
+
+### JCOBridge resources
+
+Have a look at the following JCOBridge resources:
+
+|JCOBridge | 2.6.* series |
+|:---:	|:---:	|
+|JCOReflector | > 1.16.* series |
+|Release notes|[Link](https://www.jcobridge.com/release-notes/)|
+|Community Edition|[Conditions](https://www.jcobridge.com/pricing-26/)|
+|Commercial Edition|[Information](https://www.jcobridge.com/pricing-26/)|
+
+Latest release: [![JCOBridge nuget](https://img.shields.io/nuget/v/MASES.JCOBridge)](https://www.nuget.org/packages/MASES.JCOBridge)
+
 ## Trademarks & Legal Notice
 
 NetClj is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Cognitect, Inc., Nubank, or Microsoft Corporation.
