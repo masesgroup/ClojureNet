@@ -20,13 +20,13 @@ ClojureNet publishes one artifact for each .NET flavor, all in the `com.masesgro
 With the Clojure CLI, add the dependency for the flavor you want to use to `deps.edn`:
 
 ```clojure
-{:deps {com.masesgroup/clojurenet_net10.0 {:mvn/version "0.1.0"}}}
+{:deps {com.masesgroup/clojurenet_net10.0 {:mvn/version "0.1.0.0"}}}
 ```
 
 and with Leiningen:
 
 ```clojure
-[com.masesgroup/clojurenet_net10.0 "0.1.0"]
+[com.masesgroup/clojurenet_net10.0 "0.1.0.0"]
 ```
 
 To work with another framework, change only the artifact id. The Clojure code does not change, as long as the classes it uses exist in the framework you selected.
@@ -46,7 +46,7 @@ The snapshots of the artifacts are published before each release: use the `-SNAP
 
 ```clojure
 {:mvn/repos {"central-snapshots" {:url "https://central.sonatype.com/repository/maven-snapshots/"}}
- :deps {com.masesgroup/clojurenet_net10.0 {:mvn/version "0.1.0-SNAPSHOT"}}}
+ :deps {com.masesgroup/clojurenet_net10.0 {:mvn/version "0.1.0.0-SNAPSHOT"}}}
 ```
 
 > [!WARNING]

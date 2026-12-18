@@ -14,7 +14,7 @@
 
 	<groupId>com.masesgroup</groupId>
 	<artifactId>clojurenet_POM_FRAMEWORK_PLACEHOLDER</artifactId>
-	<version>0.1.0</version>
+	<version>0.1.0.0</version>
 	<packaging>jar</packaging>
 
 	<name>ClojureNet (POM_FRAMEWORK_NAME_PLACEHOLDER)</name>
