@@ -24,8 +24,9 @@
   "Entry point of ClojureNet: initialization of JCOReflector, and so of JCOBridge.
 
   `init` is called by the main function of the application before the first use of a reflected
-  class. The runtime must have been extracted and JCOBridge.jar must be in the classpath (see the
-  documentation). The namespace works with every JCOReflector runtime (net462, net10.0, net11.0):
+  class. The runtime must have been prepared (JCOReflector -preparedefaultrt) and JCOBridge.jar must
+  be in the classpath (see the documentation); the options of JCOReflector, such as
+  -preparedefaultrtandrun, are part of the arguments and are interpreted by JCOReflector. The namespace works with every JCOReflector runtime (net462, net10.0, net11.0):
   the JCOReflector class has the same name in all of them."
   (:import [org.mases.jcobridge.netreflection JCOReflector]))
 

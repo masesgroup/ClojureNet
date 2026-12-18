@@ -1,4 +1,3 @@
-pom_*.xml
 pom.xml.asc
 *.jar
 *.class
@@ -14,3 +13,6 @@ target/
 .cpcache/
 runtime/
 JCOReflector.log
+
+# pom_<framework>.xml are generated from src/jvm/pom/pom.xml (build.clj, generate-poms)
+src/jvm/pom_*.xml

@@ -51,12 +51,26 @@
 
 	<properties>
 		<!-- JCOReflector version: updated by Dependabot; the classpath task of build.clj reads it and
-		     accepts an override (JCOREFLECTOR_VERSION) -->
-		<jcoreflector.version>2.0.0.0</jcoreflector.version>
+		     accepts an override (JCOREFLECTOR_VERSION). Another version, official or SNAPSHOT, can be used
+		     without touching the file: mvn -Djcoreflector.version=<version>. It is a SNAPSHOT while the
+		     runtime preparation options of 2.0.1.0 are not released: Central does not accept a release of
+		     ClojureNet that depends on a SNAPSHOT, so set the released version before publishing one. -->
+		<jcoreflector.version>2.0.1.0-SNAPSHOT</jcoreflector.version>
 		<clojure.version>1.12.8</clojure.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 	</properties>
+
+	<!-- Official versions are resolved from Maven Central, SNAPSHOT versions from here: the property
+	     jcoreflector.version can point to either of them. Always available, no need to remove it. -->
+	<repositories>
+		<repository>
+			<id>central-snapshots</id>
+			<url>https://central.sonatype.com/repository/maven-snapshots/</url>
+			<releases><enabled>false</enabled></releases>
+			<snapshots><enabled>true</enabled></snapshots>
+		</repository>
+	</repositories>
 
 	<dependencies>
 		<dependency>
