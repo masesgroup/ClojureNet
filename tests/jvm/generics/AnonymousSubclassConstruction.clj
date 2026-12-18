@@ -22,9 +22,9 @@
 
 (ns generics.AnonymousSubclassConstruction
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs])
-  (:import [org.mases.jcobridge.netreflection JCOReflector]
-           [system Console Environment]
+  (:require [clojurenet.GenericSupport :as gs]
+            [clojurenet.ClojureNet :as cljnet])
+  (:import [system Console Environment]
            [system.collections.generic List_1]))
 
 ;; Baseline: a reflected generic class can be constructed as an anonymous-like subclass,
@@ -35,7 +35,7 @@
       (throw (AssertionError. "Expected a non-null List_1 instance")))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-anonymous-subclass-construction)
     (Console/WriteLine "Exiting with success")

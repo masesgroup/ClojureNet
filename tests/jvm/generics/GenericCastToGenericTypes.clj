@@ -22,9 +22,10 @@
 
 (ns generics.GenericCastToGenericTypes
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs])
+  (:require [clojurenet.GenericSupport :as gs]
+            [clojurenet.ClojureNet :as cljnet])
   (:import [java.lang.reflect ParameterizedType TypeVariable]
-           [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
+           [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Console Environment]
            [system.collections.generic Dictionary_2 IDictionary_2 List_1]))
 
@@ -59,7 +60,7 @@
       (throw (AssertionError. (str "The message must name the target type, got: " message))))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-cast-to-generic-types)
     (Console/WriteLine "Exiting with success")

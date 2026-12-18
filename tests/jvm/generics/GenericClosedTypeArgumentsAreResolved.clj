@@ -23,8 +23,9 @@
 (ns generics.GenericClosedTypeArgumentsAreResolved
   (:gen-class)
   (:require [clojurenet.GenericSupport :as gs]
-            [generics.TestSupport :as ts])
-  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
+            [generics.TestSupport :as ts]
+            [clojurenet.ClojureNet :as cljnet])
+  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Console Environment]
            [system.collections.generic IEnumerable_1 IList_1]
            [system.reflection Assembly CustomAttributeData TypeInfo]
@@ -49,7 +50,7 @@
       (throw (AssertionError. "Expected a non-null collection of defined types")))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-closed-type-arguments-are-resolved)
     (Console/WriteLine "Exiting with success")

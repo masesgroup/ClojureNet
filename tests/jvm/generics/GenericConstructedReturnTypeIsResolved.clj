@@ -23,8 +23,9 @@
 (ns generics.GenericConstructedReturnTypeIsResolved
   (:gen-class)
   (:require [clojurenet.GenericSupport :as gs]
-            [generics.TestSupport :as ts])
-  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
+            [generics.TestSupport :as ts]
+            [clojurenet.ClojureNet :as cljnet])
+  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Console Environment]
            [system.collections.generic List_1]
            [system.collections.objectmodel ReadOnlyCollection_1]))
@@ -53,7 +54,7 @@
         (throw (AssertionError. "Expected 1 element in the range"))))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-constructed-return-type-is-resolved)
     (Console/WriteLine "Exiting with success")

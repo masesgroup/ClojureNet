@@ -22,9 +22,10 @@
 
 (ns generics.GenericClosedEventHandlerTypeIsResolved
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs])
+  (:require [clojurenet.GenericSupport :as gs]
+            [clojurenet.ClojureNet :as cljnet])
   (:import [java.lang.reflect ParameterizedType TypeVariable]
-           [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
+           [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system AppDomain Console Environment EventHandler_1 FormatException Int32]
            [system.runtime.exceptionservices FirstChanceExceptionEventArgs]))
 
@@ -60,7 +61,7 @@
       (throw (AssertionError. "The Java handler was never invoked")))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-closed-event-handler-type-is-resolved)
     (Console/WriteLine "Exiting with success")

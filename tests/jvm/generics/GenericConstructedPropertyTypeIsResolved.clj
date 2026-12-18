@@ -23,8 +23,9 @@
 (ns generics.GenericConstructedPropertyTypeIsResolved
   (:gen-class)
   (:require [clojurenet.GenericSupport :as gs]
-            [generics.TestSupport :as ts])
-  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
+            [generics.TestSupport :as ts]
+            [clojurenet.ClojureNet :as cljnet])
+  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Console Environment]
            [system.collections.concurrent ConcurrentDictionary_2]
            [system.collections.generic ICollection_1 IDictionary_2]))
@@ -55,7 +56,7 @@
       (when-not (= 1 (.getCount values)) (throw (AssertionError. "Expected 1 value"))))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-constructed-property-type-is-resolved)
     (Console/WriteLine "Exiting with success")

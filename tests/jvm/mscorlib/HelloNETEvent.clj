@@ -21,9 +21,9 @@
 ;;  SOFTWARE.
 
 (ns mscorlib.HelloNETEvent
-  (:require mscorlib.TimerElapsed)
+  (:require mscorlib.TimerElapsed
+            [clojurenet.ClojureNet :as cljnet])
   (:import (mscorlib TimerElapsed)
-           (org.mases.jcobridge.netreflection JCOReflector)
            (system Console Environment)
            (system.threading ThreadStart)
            (system.timers Timer))
@@ -32,7 +32,7 @@
    :main true))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (with-open [^Timer timer (Timer.)]
       (let [elapsed (TimerElapsed.)

@@ -22,8 +22,9 @@
 
 (ns generics.GenericDictionaryWithTwoTypeArguments
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs])
-  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector]
+  (:require [clojurenet.GenericSupport :as gs]
+            [clojurenet.ClojureNet :as cljnet])
+  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected]
            [system Console Environment]
            [system.collections.generic Dictionary_2]))
 
@@ -41,7 +42,7 @@
       (throw (AssertionError. "Expected 1 entry after Add")))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-dictionary-with-two-type-arguments)
     (Console/WriteLine "Exiting with success")

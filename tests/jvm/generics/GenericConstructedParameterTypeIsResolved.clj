@@ -22,9 +22,10 @@
 
 (ns generics.GenericConstructedParameterTypeIsResolved
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs])
+  (:require [clojurenet.GenericSupport :as gs]
+            [clojurenet.ClojureNet :as cljnet])
   (:import [java.lang.reflect ParameterizedType TypeVariable]
-           [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
+           [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Action_1 Console Environment]
            [system.collections.generic List_1]))
 
@@ -58,7 +59,7 @@
       (throw (AssertionError. (str "Java action must be invoked once per element, got " @calls))))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-constructed-parameter-type-is-resolved)
     (Console/WriteLine "Exiting with success")

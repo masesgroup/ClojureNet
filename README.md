@@ -49,10 +49,14 @@ The `runtime` alias adds `runtime/JCOBridge.jar` to the classpath; it must be de
 {:aliases {:runtime {:extra-paths ["runtime/JCOBridge.jar"]}}}
 ```
 
-The main function can pass its arguments to JCOReflector, which hands them to JCOBridge:
+The main function passes its arguments to JCOReflector, which hands them to JCOBridge (`init` starts with `setCommandLineArgs`), through `clojurenet.ClojureNet`:
 
 ```clojure
-(JCOReflector/setCommandLineArgs (into-array String args))
+(ns my.main
+  (:require [clojurenet.ClojureNet :as net]))
+
+(defn -main [& args]
+  (net/init args))
 ```
 
 Add `runtime/` and `JCOReflector.log` to the files ignored by the version control.
@@ -72,13 +76,18 @@ Clojure cannot create the anonymous generic subclass that JCOReflector needs to 
 
 ## Building
 
-The sources live in `src/jvm`. The poms (`pom_<framework>.xml`) are the source of truth for versions and dependencies; `deps.edn` has one alias per runtime for development.
+The sources live in `src/jvm`. The reference POM `src/jvm/pom/pom.xml` is the source of truth for versions and dependencies; `deps.edn` has one alias per runtime for development.
+
+The POMs of the frameworks (`pom_<framework>.xml`) are temporary: `generate-poms` creates them from the reference POM (they are ignored by git), and `package-jars` and the deploy use them.
 
 ```
 cd src/jvm
+clj -T:build generate-poms :framework '"net10.0"'  # pom_net10.0.xml (without :framework, all of them)
 clj -T:build package-jars :framework '"net10.0"'   # jar, sources and javadoc under target/
 clj -M:net10.0:runtime                             # REPL with the net10.0 runtime, after extracting the runtime
 ```
+
+The version of ClojureNet is the `<version>` of the reference POM: the workflow `update_version.yaml` changes it.
 
 ## Tests
 
@@ -86,17 +95,17 @@ The tests (`tests/jvm`) come from JCOReflector. Each one is a class with a `-mai
 
 ## Version of JCOReflector
 
-The version of JCOReflector used by the build and by the tests is the property `jcoreflector.version` of `src/jvm/pom_<framework>.xml`: it is the only place to change (Dependabot updates it). It can be overridden without touching any file:
+The version of JCOReflector used by the build and by the tests is the property `jcoreflector.version` of `src/jvm/pom/pom.xml`, the reference POM: it is the only place to change (Dependabot updates it). The dependency of the reference POM is the net462 one, because the versions are always published together: `generate-poms` uses the same version for the artifact of every framework. The version can be overridden without touching any file:
 
 ```bash
 # tests: the build.clj task reads JCOREFLECTOR_VERSION, if not empty, instead of the property
 JCOREFLECTOR_VERSION=<version> clojure -T:build classpath :framework '"net10.0"'
 
-# Maven
+# Maven, on the generated POM
 mvn -f pom_net10.0.xml -Djcoreflector.version=<version> verify
 ```
 
-The workflow `build_and_test.yaml`, when started manually, has the input `JCOReflectorVersion` for the same purpose. The aliases of `deps.edn` (`:net462`, `:net10.0`, `:net11.0`) are only for the REPL: `deps.edn` is data and cannot use properties, so their versions are kept equal to the poms by hand.
+The workflow `build_and_test.yaml`, when started manually, has the input `JCOReflectorVersion` for the same purpose. The aliases of `deps.edn` (`:net462`, `:net10.0`, `:net11.0`) are only for the REPL: `deps.edn` is data and cannot use properties, so their versions are kept equal to the reference POM by hand.
 
 ## Trademarks & Legal Notice
 
