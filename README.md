@@ -18,12 +18,12 @@ One artifact per supported .NET runtime, like JCOReflector. Each one brings the 
 
 ```clojure
 ;; deps.edn
-{:deps {com.masesgroup/clojurenet_net10.0 {:mvn/version "0.1.0"}}}
+{:deps {com.masesgroup/clojurenet_net10.0 {:mvn/version "0.1.0.0"}}}
 ```
 
 ```clojure
 ;; Leiningen
-[com.masesgroup/clojurenet_net10.0 "0.1.0"]
+[com.masesgroup/clojurenet_net10.0 "0.1.0.0"]
 ```
 
 To use a different JCOReflector version, declare `com.masesgroup/jcoreflector_net10.0` explicitly in your project: your declaration wins over the transitive one.
