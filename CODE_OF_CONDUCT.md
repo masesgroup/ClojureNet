@@ -1,5 +1,5 @@
 
-# ClojureNet Code of Conduct
+# NetClj Code of Conduct
 
 ## Our Pledge
 

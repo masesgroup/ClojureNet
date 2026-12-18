@@ -22,8 +22,8 @@
 
 (ns generics.GenericClosedEventHandlerTypeIsResolved
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs]
-            [clojurenet.ClojureNet :as cljnet])
+  (:require [netclj.GenericSupport :as gs]
+            [netclj.NetClj :as cljnet])
   (:import [java.lang.reflect ParameterizedType TypeVariable]
            [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system AppDomain Console Environment EventHandler_1 FormatException Int32]

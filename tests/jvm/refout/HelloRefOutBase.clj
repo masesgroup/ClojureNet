@@ -22,7 +22,7 @@
 
 (ns refout.HelloRefOutBase
   (:gen-class)
-  (:require [clojurenet.ClojureNet :as cljnet])
+  (:require [netclj.NetClj :as cljnet])
   (:import [java.util.concurrent.atomic AtomicBoolean AtomicInteger AtomicLong AtomicReference]
            [org.mases.jcobridge.netreflection JCORefOut]))
 

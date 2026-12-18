@@ -22,7 +22,7 @@
 
 (ns mscorlib.HelloNETEvent
   (:require mscorlib.TimerElapsed
-            [clojurenet.ClojureNet :as cljnet])
+            [netclj.NetClj :as cljnet])
   (:import (mscorlib TimerElapsed)
            (system Console Environment)
            (system.threading ThreadStart)

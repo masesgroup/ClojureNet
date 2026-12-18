@@ -22,9 +22,9 @@
 
 (ns generics.GenericConstructedPropertyTypeIsResolved
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs]
+  (:require [netclj.GenericSupport :as gs]
             [generics.TestSupport :as ts]
-            [clojurenet.ClojureNet :as cljnet])
+            [netclj.NetClj :as cljnet])
   (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Console Environment]
            [system.collections.concurrent ConcurrentDictionary_2]

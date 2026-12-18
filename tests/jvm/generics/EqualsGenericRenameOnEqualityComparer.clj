@@ -22,7 +22,7 @@
 
 (ns generics.EqualsGenericRenameOnEqualityComparer
   (:gen-class)
-  (:require [clojurenet.ClojureNet :as cljnet])
+  (:require [netclj.NetClj :as cljnet])
   (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector]
            [system Console Environment]))
 

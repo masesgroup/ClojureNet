@@ -1,4 +1,4 @@
-# ClojureNet
+# NetClj
 
 Clojure support for [JCOReflector](https://github.com/masesgroup/JCOReflector): use .NET types from Clojure on the JVM with the usual `deps.edn` / Leiningen workflow.
 
@@ -12,18 +12,18 @@ One artifact per supported .NET runtime, like JCOReflector. Each one brings the 
 
 | Runtime | Artifact |
 |---|---|
-| .NET Framework 4.6.2 | `com.masesgroup/clojurenet_net462` |
-| .NET 10 | `com.masesgroup/clojurenet_net10.0` |
-| .NET 11 | `com.masesgroup/clojurenet_net11.0` |
+| .NET Framework 4.6.2 | `com.masesgroup/netclj_net462` |
+| .NET 10 | `com.masesgroup/netclj_net10.0` |
+| .NET 11 | `com.masesgroup/netclj_net11.0` |
 
 ```clojure
 ;; deps.edn
-{:deps {com.masesgroup/clojurenet_net10.0 {:mvn/version "0.1.0.0"}}}
+{:deps {com.masesgroup/netclj_net10.0 {:mvn/version "0.1.0.0"}}}
 ```
 
 ```clojure
 ;; Leiningen
-[com.masesgroup/clojurenet_net10.0 "0.1.0.0"]
+[com.masesgroup/netclj_net10.0 "0.1.0.0"]
 ```
 
 To use a different JCOReflector version, declare `com.masesgroup/jcoreflector_net10.0` explicitly in your project: your declaration wins over the transitive one.
@@ -49,11 +49,11 @@ The `runtime` alias adds `runtime/JCOBridge.jar` to the classpath; it must be de
 {:aliases {:runtime {:extra-paths ["runtime/JCOBridge.jar"]}}}
 ```
 
-The main function passes its arguments to JCOReflector, which hands them to JCOBridge (`init` starts with `setCommandLineArgs`), through `clojurenet.ClojureNet`:
+The main function passes its arguments to JCOReflector, which hands them to JCOBridge (`init` starts with `setCommandLineArgs`), through `netclj.NetClj`:
 
 ```clojure
 (ns my.main
-  (:require [clojurenet.ClojureNet :as net]))
+  (:require [netclj.NetClj :as net]))
 
 (defn -main [& args]
   (net/init args))
@@ -63,10 +63,10 @@ Add `runtime/` and `JCOReflector.log` to the files ignored by the version contro
 
 ## Generics
 
-Clojure cannot create the anonymous generic subclass that JCOReflector needs to know the type arguments (`new List_1<T>() {}` in Java), because `proxy` and `gen-class` do not emit the generic `Signature` attribute. `clojurenet.GenericSupport` generates such a class at runtime:
+Clojure cannot create the anonymous generic subclass that JCOReflector needs to know the type arguments (`new List_1<T>() {}` in Java), because `proxy` and `gen-class` do not emit the generic `Signature` attribute. `netclj.GenericSupport` generates such a class at runtime:
 
 ```clojure
-(require '[clojurenet.GenericSupport :as gen])
+(require '[netclj.GenericSupport :as gen])
 
 ;; `super` is a JCOReflector class with a public no-arg constructor,
 ;; `type-args` the vector of classes used as generic arguments,
@@ -87,7 +87,7 @@ clj -T:build package-jars :framework '"net10.0"'   # jar, sources and javadoc un
 clj -M:net10.0:runtime                             # REPL with the net10.0 runtime, after extracting the runtime
 ```
 
-The version of ClojureNet is the `<version>` of the reference POM: the workflow `update_version.yaml` changes it.
+The version of NetClj is the `<version>` of the reference POM: the workflow `update_version.yaml` changes it.
 
 ## Tests
 
@@ -109,6 +109,6 @@ The workflow `build_and_test.yaml`, when started manually, has the input `JCORef
 
 ## Trademarks & Legal Notice
 
-ClojureNet is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Cognitect, Inc., Nubank, or Microsoft Corporation.
+NetClj is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Cognitect, Inc., Nubank, or Microsoft Corporation.
 
 Clojure is a registered trademark of Cognitect, Inc. .NET is a registered trademark of Microsoft Corporation. All other trademarks are the property of their respective owners.

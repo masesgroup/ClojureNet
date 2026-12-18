@@ -23,7 +23,7 @@
 (ns nettest.HelloNETSocketClientAsync
   (:require nettest.ConnectCallback nettest.SendCallback
             nettest.ReceiveCallback nettest.StateObject
-            [clojurenet.ClojureNet :as cljnet])
+            [netclj.NetClj :as cljnet])
   (:import (nettest ConnectCallback ReceiveCallback SendCallback StateObject)
            (org.mases.jcobridge.netreflection NetObject)
            (system Console)

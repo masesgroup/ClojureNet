@@ -1,6 +1,6 @@
 ---
 title: Generics support
-_description: How to use the generic .NET types reflected by JCOReflector from Clojure, with the clojurenet.GenericSupport helper, and what to expect from them.
+_description: How to use the generic .NET types reflected by JCOReflector from Clojure, with the netclj.GenericSupport helper, and what to expect from them.
 ---
 
 # Generics support
@@ -14,12 +14,12 @@ A reflected generic .NET type (for example `List<T>`) becomes a parameterized Ja
 
 That idiom cannot be written in Clojure. `proxy`, `reify` and `gen-class` generate classes, but none of them writes the generic `Signature` attribute of the superclass. A subclass produced by those forms looks, to the reflection code, like a raw `List_1`: the type argument is lost and instantiating a generic class fails, as it does in Java when the trailing `{}` is omitted.
 
-ClojureNet fills that gap with the namespace `clojurenet.GenericSupport`, which generates at runtime the same kind of class `javac` emits for an anonymous generic subclass.
+NetClj fills that gap with the namespace `netclj.GenericSupport`, which generates at runtime the same kind of class `javac` emits for an anonymous generic subclass.
 
 ## The `new-generic` function
 
 ```clojure
-(require '[clojurenet.GenericSupport :as gs])
+(require '[netclj.GenericSupport :as gs])
 
 (gs/new-generic super type-args)
 (gs/new-generic super type-args impls)
@@ -35,7 +35,7 @@ The return value is an instance of a public subclass of `super`, with a no-argum
 
 ```clojure
 (ns example
-  (:require [clojurenet.GenericSupport :as gs])
+  (:require [netclj.GenericSupport :as gs])
   (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected]
            [system Comparison_1]
            [system.collections.generic Dictionary_2 List_1]))

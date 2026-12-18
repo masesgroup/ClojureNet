@@ -22,8 +22,8 @@
 
 (ns generics.GenericCastToGenericTypes
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs]
-            [clojurenet.ClojureNet :as cljnet])
+  (:require [netclj.GenericSupport :as gs]
+            [netclj.NetClj :as cljnet])
   (:import [java.lang.reflect ParameterizedType TypeVariable]
            [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Console Environment]

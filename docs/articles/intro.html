@@ -2,10 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-      <title>ClojureNet (use .NET from Clojure™) | MASES Group - ClojureNet </title>
+      <title>NetClj (use .NET from Clojure™) | MASES Group - NetClj </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="ClojureNet (use .NET from Clojure™) | MASES Group - ClojureNet ">
-      <meta name="description" content="ClojureNet makes the .NET types reflected by JCOReflector easy to use from Clojure™ on the JVM™.">
+      <meta name="title" content="NetClj (use .NET from Clojure™) | MASES Group - NetClj ">
+      <meta name="description" content="NetClj makes the .NET types reflected by JCOReflector easy to use from Clojure™ on the JVM™.">
       
       <link rel="icon" href="../images/favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/intro.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/masesgroup/NetClj/blob/master/src/documentation/articles/intro.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -91,31 +91,31 @@
         </div>
 
         <article data-uid="">
-<h1 id="clojurenet-use-net-from-clojure">ClojureNet (use .NET from Clojure™)</h1>
+<h1 id="netclj-use-net-from-clojure">NetClj (use .NET from Clojure™)</h1>
 
-<p>ClojureNet brings <a href="https://jcoreflector.masesgroup.com/">JCOReflector</a> into the Clojure™ world in a simpler way.</p>
-<p>JCOReflector generates Java™ classes that wrap the .NET types, and JCOBridge runs the .NET runtime in the same process of the JVM™. The generated classes can be used from any JVM™ language, Clojure included: ClojureNet adds what a Clojure project needs to use them comfortably.</p>
-<h2 id="what-clojurenet-provides">What ClojureNet provides</h2>
+<p>NetClj brings <a href="https://jcoreflector.masesgroup.com/">JCOReflector</a> into the Clojure™ world in a simpler way.</p>
+<p>JCOReflector generates Java™ classes that wrap the .NET types, and JCOBridge runs the .NET runtime in the same process of the JVM™. The generated classes can be used from any JVM™ language, Clojure included: NetClj adds what a Clojure project needs to use them comfortably.</p>
+<h2 id="what-netclj-provides">What NetClj provides</h2>
 <ul>
-<li><strong>One artifact for each .NET flavor</strong>: <code>clojurenet_net462</code>, <code>clojurenet_net10.0</code> and <code>clojurenet_net11.0</code>, published on Maven Central. Each one depends on the JCOReflector artifact of the same flavor, so a project declares a single dependency. See <a href="usage.html">Using ClojureNet</a>.</li>
-<li><strong><code>clojurenet.ClojureNet</code></strong>, the entry point of the library: <code>init</code> forwards the command-line arguments of the application to JCOReflector, which initializes JCOBridge. See <a href="usage.html">Using ClojureNet</a>.</li>
-<li><strong><code>clojurenet.GenericSupport</code></strong>, a helper to create the instances of the generic classes and delegates reflected by JCOReflector: Clojure cannot write the anonymous subclass that Java uses to give the type arguments. See <a href="generics.html">Generics support</a>.</li>
+<li><strong>One artifact for each .NET flavor</strong>: <code>netclj_net462</code>, <code>netclj_net10.0</code> and <code>netclj_net11.0</code>, published on Maven Central. Each one depends on the JCOReflector artifact of the same flavor, so a project declares a single dependency. See <a href="usage.html">Using NetClj</a>.</li>
+<li><strong><code>netclj.NetClj</code></strong>, the entry point of the library: <code>init</code> forwards the command-line arguments of the application to JCOReflector, which initializes JCOBridge. See <a href="usage.html">Using NetClj</a>.</li>
+<li><strong><code>netclj.GenericSupport</code></strong>, a helper to create the instances of the generic classes and delegates reflected by JCOReflector: Clojure cannot write the anonymous subclass that Java uses to give the type arguments. See <a href="generics.html">Generics support</a>.</li>
 <li><strong>The tests of JCOReflector for Clojure</strong>, in <code>tests/jvm</code>, which are also the examples of the idioms described in the articles.</li>
 </ul>
 <h2 id="where-to-go-next">Where to go next</h2>
 <ul>
-<li><a href="usage.html">Using ClojureNet</a>: dependencies, preparation of the runtime and the first program.</li>
+<li><a href="usage.html">Using NetClj</a>: dependencies, preparation of the runtime and the first program.</li>
 <li><a href="generics.html">Generics support (experimental)</a>: how to use the generic .NET types from Clojure.</li>
 <li><a href="support.html">Professional support</a>: support and services offered by MASES Group.</li>
 </ul>
 <h2 id="trademarks--legal-notice">Trademarks &amp; Legal Notice</h2>
-<p>ClojureNet is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Cognitect, Inc., Nubank, or Microsoft Corporation.</p>
+<p>NetClj is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Cognitect, Inc., Nubank, or Microsoft Corporation.</p>
 <p>Clojure is a registered trademark of Cognitect, Inc. .NET is a registered trademark of Microsoft Corporation. All other trademarks are the property of their respective owners.</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/articles/intro.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/masesgroup/NetClj/blob/master/src/documentation/articles/intro.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

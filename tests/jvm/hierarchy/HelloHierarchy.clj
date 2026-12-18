@@ -21,7 +21,7 @@
 ;;  SOFTWARE.
 
 (ns hierarchy.HelloHierarchy
-  (:require [clojurenet.ClojureNet :as cljnet])
+  (:require [netclj.NetClj :as cljnet])
   (:import (org.mases.jcobridge.netreflection JCORefOut)
            (system Console Environment)
            (system.io File FileMode FileNotFoundException FileStream SeekOrigin Stream)
