@@ -22,6 +22,7 @@
 
 (ns generics.GenericNestedConstructedArgumentsAreResolved
   (:gen-class)
+  (:require [clojurenet.ClojureNet :as cljnet])
   (:import [java.lang.reflect ParameterizedType TypeVariable]
            [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
            [system Console Environment]
@@ -54,7 +55,7 @@
                 (throw (AssertionError. (str "Expected type variable " expected " of the dictionary, got " argument)))))))))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-nested-constructed-arguments-are-resolved)
     (Console/WriteLine "Exiting with success")

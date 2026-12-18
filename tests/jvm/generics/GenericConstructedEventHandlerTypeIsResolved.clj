@@ -23,8 +23,9 @@
 (ns generics.GenericConstructedEventHandlerTypeIsResolved
   (:gen-class)
   (:require [clojurenet.GenericSupport :as gs]
-            [generics.TestSupport :as ts])
-  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
+            [generics.TestSupport :as ts]
+            [clojurenet.ClojureNet :as cljnet])
+  (:import [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Console Environment EventHandler_1 Progress_1]))
 
 ;; Exercises an event whose handler is a constructed generic delegate over a class-level type
@@ -38,7 +39,7 @@
                            EventHandler_1 Progress_1 "T"))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-constructed-event-handler-type-is-resolved)
     (Console/WriteLine "Exiting with success")

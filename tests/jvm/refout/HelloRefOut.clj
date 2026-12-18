@@ -22,11 +22,12 @@
 
 (ns refout.HelloRefOut
   (:gen-class)
-  (:import [org.mases.jcobridge.netreflection JCOReflector JCORefOut]
+  (:require [clojurenet.ClojureNet :as cljnet])
+  (:import [org.mases.jcobridge.netreflection JCORefOut]
            [system Console Environment UInt32]))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (let [^UInt32 i (UInt32/Parse "0")]
       (dotimes [value 1000]

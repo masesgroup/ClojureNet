@@ -22,6 +22,7 @@
 
 (ns generics.GenericRefStructTypesAreNotExported
   (:gen-class)
+  (:require [clojurenet.ClojureNet :as cljnet])
   (:import [java.lang.reflect ParameterizedType TypeVariable]
            [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
            [system Console Environment]))
@@ -38,7 +39,7 @@
           (throw (AssertionError. (str name " is a ref struct and must not be exported"))))))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-ref-struct-types-are-not-exported)
     (Console/WriteLine "Exiting with success")

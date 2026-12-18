@@ -22,8 +22,9 @@
 
 (ns generics.GenericConstructedParameterTypeInConstructor
   (:gen-class)
+  (:require [clojurenet.ClojureNet :as cljnet])
   (:import [java.lang.reflect ParameterizedType TypeVariable]
-           [org.mases.jcobridge.netreflection IJCOBridgeReflected JCOReflector NetObject]
+           [org.mases.jcobridge.netreflection IJCOBridgeReflected NetObject]
            [system Console Environment]
            [system.collections.generic IEnumerable_1 List_1]))
 
@@ -46,7 +47,7 @@
   (.getConstructor List_1 (into-array Class [Integer/TYPE])))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-generic-constructed-parameter-type-in-constructor)
     (Console/WriteLine "Exiting with success")

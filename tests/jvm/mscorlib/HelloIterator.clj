@@ -21,14 +21,14 @@
 ;;  SOFTWARE.
 
 (ns mscorlib.HelloIterator
-  (:import (org.mases.jcobridge.netreflection JCOReflector)
-           (system Console Environment))
+  (:require [clojurenet.ClojureNet :as cljnet])
+  (:import (system Console Environment))
   (:gen-class
    :name mscorlib.HelloIterator
    :main true))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     ;; Get an iterable array and populate a sorted array
     (let [ld (Environment/GetLogicalDrives)]

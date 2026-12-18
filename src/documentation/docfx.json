@@ -1,24 +1,8 @@
 {
-  "metadata": [
-    {
-      "filter": "filterConfig.yml",
-      "src": [
-        {
-          "files": [ "**.csproj" ],
-          "exclude": [ "**/bin/**", "**/obj/**" ],
-          "src": "../net/"
-        }
-      ],
-      "dest": "api",
-      "disableGitFeatures": false,
-      "disableDefaultFilter": false
-    }
-  ],
   "build": {
     "content": [
       {
         "files": [
-          "api/**.yml",
           "api/index.md"
         ]
       },
@@ -44,21 +28,12 @@
         ]
       }
     ],
-    "overwrite": [
-      {
-        "files": [
-          "apidoc/**.md"
-        ],
-        "exclude": [
-          "obj/**",
-          "../docs/**"
-        ]
-      }
-    ],
     "xrefService": [
       "https://xref.docs.microsoft.com/query?uid={uid}"
     ],
-    "postProcessors": [ "ExtractSearchIndex" ],
+    "postProcessors": [
+      "ExtractSearchIndex"
+    ],
     "globalMetadata": {
       "_appLogoPath": "images/logo.png",
       "_appFaviconPath": "images/favicon.ico",
@@ -66,9 +41,7 @@
       "_appFooter": "<script type=\"text/javascript\">document.write('<div style=\"text-align: center;\">Copyright © 2022 - ' + new Date().getFullYear() + ' MASES s.r.l. | Via San Cesidio 16 - San Valentino in A.C. - PE | P.I. 01932310681</div>');</script>",
       "_description": "This is a descriptive page of ClojureNet",
       "_lang": "en",
-      "_gitContribute": {
-
-      }
+      "_gitContribute": {}
     },
     "dest": "../../docs",
     "globalMetadataFiles": [],

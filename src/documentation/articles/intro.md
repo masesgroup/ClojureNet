@@ -12,6 +12,7 @@ JCOReflector generates Java™ classes that wrap the .NET types, and JCOBridge r
 ## What ClojureNet provides
 
 - **One artifact for each .NET flavor**: `clojurenet_net462`, `clojurenet_net10.0` and `clojurenet_net11.0`, published on Maven Central. Each one depends on the JCOReflector artifact of the same flavor, so a project declares a single dependency. See [Using ClojureNet](usage.md).
+- **`clojurenet.ClojureNet`**, the entry point of the library: `init` forwards the command-line arguments of the application to JCOReflector, which initializes JCOBridge. See [Using ClojureNet](usage.md).
 - **`clojurenet.GenericSupport`**, a helper to create the instances of the generic classes and delegates reflected by JCOReflector: Clojure cannot write the anonymous subclass that Java uses to give the type arguments. See [Generics support](generics.md).
 - **The tests of JCOReflector for Clojure**, in `tests/jvm`, which are also the examples of the idioms described in the articles.
 

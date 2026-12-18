@@ -21,7 +21,8 @@
 ;;  SOFTWARE.
 
 (ns hierarchy.HelloHierarchy
-  (:import (org.mases.jcobridge.netreflection JCORefOut JCOReflector)
+  (:require [clojurenet.ClojureNet :as cljnet])
+  (:import (org.mases.jcobridge.netreflection JCORefOut)
            (system Console Environment)
            (system.io File FileMode FileNotFoundException FileStream SeekOrigin Stream)
            (system.text Encoding))
@@ -30,7 +31,7 @@
    :main true))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (let [fileinputname  "input.txt"
           fileoutputname "output.txt"

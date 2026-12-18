@@ -20,15 +20,15 @@ jobs:
         with:
           fetch-depth: '1'
           
-      - name: Update version in POM files
+      - name: Update version in the reference POM
         run: |
-          sed -i 's|<version>${{ inputs.CurrentVersion }}</version>|<version>${{ inputs.NewVersion }}</version>|g' src/jvm/pom_*.xml
+          sed -i 's|<version>${{ inputs.CurrentVersion }}</version>|<version>${{ inputs.NewVersion }}</version>|g' src/jvm/pom/pom.xml
           
       - name: Request a PR to commit changes
         uses: peter-evans/create-pull-request@v8
         with:
           branch: update-version-${{ github.run_number }}
-          add-paths: src/jvm/pom_*.xml
+          add-paths: src/jvm/pom/pom.xml
           commit-message: Update version from ${{ inputs.CurrentVersion }} to ${{ inputs.NewVersion }}
           title: Update version from ${{ inputs.CurrentVersion }} to ${{ inputs.NewVersion }}
           body: Automated version bump from ${{ inputs.CurrentVersion }} to ${{ inputs.NewVersion }}

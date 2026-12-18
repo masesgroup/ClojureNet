@@ -1,3 +1,5 @@
+pom_*.xml
+pom.xml.asc
 *.jar
 *.class
 /lib/

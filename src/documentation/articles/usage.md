@@ -58,17 +58,17 @@ The main function of the application passes its command-line arguments to JCORef
 
 ```clojure
 (ns my.main
-  (:import [org.mases.jcobridge.netreflection JCOReflector]
-           [system Console]))
+  (:require [clojurenet.ClojureNet :as net])
+  (:import [system Console]))
 
 (defn -main [& args]
-  (JCOReflector/setCommandLineArgs (into-array String args))
+  (net/init args)
   (Console/WriteLine "Hello from .NET"))
 ```
 
 Once the runtime files are available (see below), no other initialization is needed. JCOReflector starts everything the first time a reflected class is used: at that moment it initializes JCOBridge, which loads the CLR in the same process, and then serves every following request.
 
-`setCommandLineArgs` only stores the command-line arguments of the application. They are handed to JCOBridge when the runtime initializes, so the call must come before the first use of a reflected class; once the runtime is initialized, the call is silently ignored. The call is optional: without it JCOBridge receives no arguments. The other settings of JCOReflector are described in [Using JCOReflector](https://jcoreflector.masesgroup.com/articles/usage.html).
+`clojurenet.ClojureNet/init` forwards the arguments to `JCOReflector.init` (calling it directly is equivalent), which starts by storing the command-line arguments of the application, as `setCommandLineArgs` does, and interprets the options of JCOReflector it knows. The arguments are handed to JCOBridge when the runtime initializes, so the call must come before the first use of a reflected class; once the runtime is initialized, the call is silently ignored. The call is optional: without it JCOBridge receives no arguments. The other settings of JCOReflector are described in [Using JCOReflector](https://jcoreflector.masesgroup.com/articles/usage.html).
 
 ## Preparing the runtime
 

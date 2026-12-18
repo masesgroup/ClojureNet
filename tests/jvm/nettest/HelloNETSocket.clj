@@ -23,9 +23,9 @@
 (ns nettest.HelloNETSocket
   (:gen-class)
   (:require [nettest.HelloNETSocketClient :as client]
-            [nettest.HelloNETSocketServer :as server])
-  (:import [org.mases.jcobridge.netreflection JCOReflector]
-           [system Console Environment]
+            [nettest.HelloNETSocketServer :as server]
+            [clojurenet.ClojureNet :as cljnet])
+  (:import [system Console Environment]
            [system.threading ThreadStart]))
 
 ;; system.threading.Thread is written with the fully qualified name:
@@ -46,7 +46,7 @@
     (Invoke [] (f))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (let [{:keys [async? address]} (parse-args args)
           thread-server (system.threading.Thread.

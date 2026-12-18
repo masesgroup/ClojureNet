@@ -9,12 +9,12 @@ updates:
         patterns:
           - "*"
 
+  # reference POM: pom_<framework>.xml are generated from it by build.clj
   - package-ecosystem: "maven"
-    directory: "/src/jvm"
+    directory: "/src/jvm/pom"
     schedule:
       interval: "weekly"
     groups:
-      # jcoreflector_net462 / net10.0 / net11.0 share ${jcoreflector.version}: one PR
       jcoreflector:
         patterns:
           - "com.masesgroup:jcoreflector*"

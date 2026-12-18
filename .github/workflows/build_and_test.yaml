@@ -232,6 +232,8 @@ jobs:
         with:
           distribution: ${{ matrix.jdk_vendor }}
           java-version: ${{ matrix.jdk_version }}
+          cache: 'maven'
+          cache-dependency-path: src/jvm/pom/pom.xml # the pom_<framework>.xml are generated from it
 
       - name: Install Official Clojure CLI (Windows)
         shell: pwsh
@@ -249,7 +251,14 @@ jobs:
       - name: Verify Package Build (${{ matrix.framework }})
         working-directory: src/jvm
         shell: pwsh
-        run: clj -T:build package-jars :framework '"${{ matrix.framework }}"'
+        run: |
+          foreach ($i in 1..4) {
+            clj -T:build generate-poms :framework '"${{ matrix.framework }}"'
+            if ($LASTEXITCODE -eq 0) { clj -T:build package-jars :framework '"${{ matrix.framework }}"' }
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep -Seconds (20 * $i)
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Compile and Run Clojure Tests (Windows)
         working-directory: src/jvm
@@ -274,7 +283,13 @@ jobs:
 
           # JCOReflector 2.0.0.0 extracts the embedded runtime (JCOBridge.jar and the native libraries) with initRT: the call
           # ends with an error, because JCOBridge.jar is not in the classpath yet, but the files are already extracted
-          $cpBase = clj -T:build classpath :framework '"${{ matrix.framework }}"'
+          $cpBase = $null
+          foreach ($i in 1..4) {
+            $cpBase = clj -T:build classpath :framework '"${{ matrix.framework }}"'
+            if ($LASTEXITCODE -eq 0 -and $cpBase) { break }
+            Start-Sleep -Seconds (20 * $i)
+          }
+          if ($LASTEXITCODE -ne 0 -or -not $cpBase) { throw "Unable to resolve the classpath" }
           New-Item -ItemType Directory -Force runtime | Out-Null
           java -cp $cpBase clojure.main -e "(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))"
           $rtDir = (Resolve-Path runtime).Path
@@ -338,6 +353,8 @@ jobs:
         with:
           distribution: ${{ matrix.jdk_vendor }}
           java-version: ${{ matrix.jdk_version }}
+          cache: 'maven'
+          cache-dependency-path: src/jvm/pom/pom.xml # the pom_<framework>.xml are generated from it
 
       - name: Install Official Clojure CLI (Linux)
         run: |
@@ -351,7 +368,12 @@ jobs:
 
       - name: Verify Package Build (${{ matrix.framework }})
         working-directory: src/jvm
-        run: clojure -T:build package-jars :framework '"${{ matrix.framework }}"'
+        run: |
+          for i in 1 2 3 4; do
+            clojure -T:build generate-poms :framework '"${{ matrix.framework }}"' && clojure -T:build package-jars :framework '"${{ matrix.framework }}"' && break
+            if [ "$i" -eq 4 ]; then exit 1; fi
+            echo "Attempt $i failed: waiting before the next one"; sleep $((i * 20))
+          done
 
       - name: Compile and Run Clojure Tests (Linux)
         working-directory: src/jvm
@@ -367,7 +389,12 @@ jobs:
 
           # JCOReflector 2.0.0.0 extracts the embedded runtime (JCOBridge.jar and the native libraries) with initRT: the call
           # ends with an error, because JCOBridge.jar is not in the classpath yet, but the files are already extracted
-          BASE_CP="$(clojure -T:build classpath :framework '"${{ matrix.framework }}"')"
+          BASE_CP=""
+          for i in 1 2 3 4; do
+            BASE_CP="$(clojure -T:build classpath :framework '"${{ matrix.framework }}"')" && break
+            if [ "$i" -eq 4 ]; then exit 1; fi
+            echo "Attempt $i failed: waiting before the next one"; sleep $((i * 20))
+          done
           mkdir -p runtime
           java -cp "$BASE_CP" clojure.main -e "(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))"
           RT_DIR="$PWD/runtime"
@@ -426,6 +453,8 @@ jobs:
         with:
           distribution: ${{ matrix.jdk_vendor }}
           java-version: ${{ matrix.jdk_version }}
+          cache: 'maven'
+          cache-dependency-path: src/jvm/pom/pom.xml # the pom_<framework>.xml are generated from it
 
       - name: Install Official Clojure CLI (macOS)
         run: brew install clojure/tools/clojure
@@ -437,7 +466,12 @@ jobs:
 
       - name: Verify Package Build (${{ matrix.framework }})
         working-directory: src/jvm
-        run: clojure -T:build package-jars :framework '"${{ matrix.framework }}"'
+        run: |
+          for i in 1 2 3 4; do
+            clojure -T:build generate-poms :framework '"${{ matrix.framework }}"' && clojure -T:build package-jars :framework '"${{ matrix.framework }}"' && break
+            if [ "$i" -eq 4 ]; then exit 1; fi
+            echo "Attempt $i failed: waiting before the next one"; sleep $((i * 20))
+          done
 
       - name: Compile and Run Clojure Tests (macOS)
         working-directory: src/jvm
@@ -456,7 +490,12 @@ jobs:
 
           # JCOReflector 2.0.0.0 extracts the embedded runtime (JCOBridge.jar and the native libraries) with initRT: the call
           # ends with an error, because JCOBridge.jar is not in the classpath yet, but the files are already extracted
-          BASE_CP="$(clojure -T:build classpath :framework '"${{ matrix.framework }}"')"
+          BASE_CP=""
+          for i in 1 2 3 4; do
+            BASE_CP="$(clojure -T:build classpath :framework '"${{ matrix.framework }}"')" && break
+            if [ "$i" -eq 4 ]; then exit 1; fi
+            echo "Attempt $i failed: waiting before the next one"; sleep $((i * 20))
+          done
           mkdir -p runtime
           java -cp "$BASE_CP" clojure.main -e "(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))"
           RT_DIR="$PWD/runtime"

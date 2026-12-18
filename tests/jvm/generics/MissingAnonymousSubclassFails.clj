@@ -22,8 +22,8 @@
 
 (ns generics.MissingAnonymousSubclassFails
   (:gen-class)
-  (:import [org.mases.jcobridge.netreflection JCOReflector]
-           [system Console Environment]
+  (:require [clojurenet.ClojureNet :as cljnet])
+  (:import [system Console Environment]
            [system.collections.generic List_1]))
 
 ;; Regression test for the anonymous-subclass requirement itself: constructing a generic
@@ -43,7 +43,7 @@
       (throw (AssertionError. "Expected construction without {} to fail")))))
 
 (defn -main [& args]
-  (JCOReflector/init (into-array String args))
+  (cljnet/init args)
   (try
     (test-missing-anonymous-subclass-fails)
     (Console/WriteLine "Exiting with success")
