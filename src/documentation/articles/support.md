@@ -1,19 +1,19 @@
 ---
-title: Professional support for ClojureNet
-_description: Professional support, legacy target builds and implementation services for ClojureNet and JCOReflector by MASES Group
+title: Professional support for NetClj
+_description: Professional support, legacy target builds and implementation services for NetClj and JCOReflector by MASES Group
 ---
 
-# ClojureNet: professional support
+# NetClj: professional support
 
 Looking for expertise in applications mixing .NET and JVM™-enabled languages, Clojure™ included? MASES Group can help you design, build, deploy, and manage applications that run .NET and Java™/JVM™ side-by-side, and can provide builds for targets no longer covered by the public releases.
 
-ClojureNet is based on JCOReflector: the services below apply to both.
+NetClj is based on JCOReflector: the services below apply to both.
 
 ---
 
 ## Legacy and out-of-support targets
 
-The public open-source branch of ClojureNet, like the one of JCOReflector it is based on, follows the target framework support of JCOBridge, which in turn follows the Microsoft .NET support lifecycle. When a target reaches end of support, it moves to the deprecated targets and is no longer part of the standard public updates.
+The public open-source branch of NetClj, like the one of JCOReflector it is based on, follows the target framework support of JCOBridge, which in turn follows the Microsoft .NET support lifecycle. When a target reaches end of support, it moves to the deprecated targets and is no longer part of the standard public updates.
 
 If your project still depends on one of those targets, MASES Group can provide:
 

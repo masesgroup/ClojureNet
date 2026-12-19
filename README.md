@@ -10,11 +10,11 @@ One artifact per supported .NET runtime, like JCOReflector. Each one brings the 
 
 > Note: the JCOReflector jar embeds the JCOBridge runtime as nested files, which the JVM cannot load from the classpath: the runtime must be prepared once and `JCOBridge.jar` added to the classpath. See [Using the runtime](#using-the-runtime).
 
-| Runtime | Artifact |
-|---|---|
-| .NET Framework 4.6.2 | `com.masesgroup/clojurenet_net462` |
-| .NET 10 | `com.masesgroup/clojurenet_net10.0` |
-| .NET 11 | `com.masesgroup/clojurenet_net11.0` |
+| Target | Artifact | Maven Central | Clojars |
+|:--|:--|:--:|:--:|
+| **.NET Framework 4.6.2+** | `com.masesgroup/clojurenet_net462` | [![Maven Central](https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net462.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net462) | [![Clojars](https://img.shields.io/clojars/v/com.masesgroup/clojurenet_net462.svg?label=Clojars)](https://clojars.org/com.masesgroup/clojurenet_net462) |
+| **.NET 10** | `com.masesgroup/clojurenet_net10.0` | [![Maven Central](https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net10.0.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net10.0) | [![Clojars](https://img.shields.io/clojars/v/com.masesgroup/clojurenet_net10.0.svg?label=Clojars)](https://clojars.org/com.masesgroup/clojurenet_net10.0) |
+| **.NET 11** | `com.masesgroup/clojurenet_net11.0` | [![Maven Central](https://img.shields.io/maven-central/v/com.masesgroup/clojurenet_net11.0.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/com.masesgroup/clojurenet_net11.0) | [![Clojars](https://img.shields.io/clojars/v/com.masesgroup/clojurenet_net11.0.svg?label=Clojars)](https://clojars.org/com.masesgroup/clojurenet_net11.0) |
 
 ```clojure
 ;; deps.edn
@@ -101,6 +101,55 @@ mvn -f pom_net10.0.xml -Djcoreflector.version=<version> verify
 ```
 
 The workflow `build_and_test.yaml`, when started manually, has the input `JCOReflectorVersion` for the same purpose. The aliases of `deps.edn` (`:net462`, `:net10.0`, `:net11.0`) are only for the REPL: `deps.edn` is data and cannot use properties, so the versions of Clojure and JCOReflector are aligned with the reference POM by the workflow `sync_versions.yaml`, which opens a PR when `src/jvm/pom/pom.xml` changes on `master`. Locally: `clojure -T:build sync-deps` (or `check-deps`, which only checks).
+
+## Runtime engine
+
+ClojureNet is built on JCOReflector, which uses [JCOBridge](https://www.jcobridge.com), and its [features](https://www.jcobridge.com/features/), to obtain many benefits:
+* **Cyber-security**: 
+  * [JVM™](https://en.wikipedia.org/wiki/Java_virtual_machine) and [CLR, or CoreCLR,](https://en.wikipedia.org/wiki/Common_Language_Runtime) runs in the same process, but are insulated from each other;
+  * JCOBridge does not make any code injection into CLR or JVM™;
+  * JCOBridge does not use any other communication mechanism than JNI;
+  * JVM™ inherently inherits the cyber-security levels of running .NET (CLR);
+* **Direct access the CLR from any JVM™ application**:
+  * No need to learn new APIs: we try to expose the same .NET APIs in Java™ style;
+  * No extra validation cycle: bug fix, improvements, new features are immediately available;
+  * Documentation is shared.
+
+> [!NOTE]
+> [JCOBridge 2.6.\*](https://www.jcobridge.com) can be used for free without any obligations. A commercial license must be purchased — or the software uninstalled — if you derive direct or indirect income from its usage.
+
+### Supported Versions
+
+**Java:**
+- ✅ Java 8 (JRE 1.8.0_161 or later)
+- ✅ Java 11 (LTS)
+- ✅ Java 17 (LTS)
+- ✅ Java 21 (LTS)
+- ✅ Java 25 (LTS)
+
+**Note:** Works with Oracle JDK, OpenJDK, Amazon Corretto, Azul Zulu, and other compatible distributions.
+
+**.NET:**
+- .NET Framework 4.6.2+
+- .NET 10, 11
+
+**Note for Java 8 Users:**
+ClojureNet, through JCOReflector, enables modernization of Java 8 applications by providing access 
+to cutting-edge .NET libraries without requiring Java runtime upgrades. Oracle 
+Extended Support for Java 8 runs until December 2030.
+
+### JCOBridge resources
+
+Have a look at the following JCOBridge resources:
+
+|JCOBridge | 2.6.* series |
+|:---:	|:---:	|
+|JCOReflector | > 1.16.* series |
+|Release notes|[Link](https://www.jcobridge.com/release-notes/)|
+|Community Edition|[Conditions](https://www.jcobridge.com/pricing-25/)|
+|Commercial Edition|[Information](https://www.jcobridge.com/pricing-26/)|
+
+Latest release: [![JCOBridge nuget](https://img.shields.io/nuget/v/MASES.JCOBridge)](https://www.nuget.org/packages/MASES.JCOBridge)
 
 ## Trademarks & Legal Notice
 

@@ -22,8 +22,8 @@
 
 (ns generics.GenericComparisonDelegateSortsAList
   (:gen-class)
-  (:require [clojurenet.GenericSupport :as gs]
-            [clojurenet.ClojureNet :as cljnet])
+  (:require [netclj.GenericSupport :as gs]
+            [netclj.NetClj :as cljnet])
   (:import [java.util.concurrent.atomic AtomicInteger]
            [org.mases.jcobridge.netreflection IJCOBridgeReflected JCORefOut]
            [system Comparison_1 Console Environment UInt32]

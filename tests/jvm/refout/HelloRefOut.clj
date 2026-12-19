@@ -22,7 +22,7 @@
 
 (ns refout.HelloRefOut
   (:gen-class)
-  (:require [clojurenet.ClojureNet :as cljnet])
+  (:require [netclj.NetClj :as cljnet])
   (:import [org.mases.jcobridge.netreflection JCORefOut]
            [system Console Environment UInt32]))
 

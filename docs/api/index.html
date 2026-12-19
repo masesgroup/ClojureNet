@@ -2,10 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-      <title>APIs of ClojureNet | MASES Group - ClojureNet </title>
+      <title>APIs of NetClj | MASES Group - NetClj </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="APIs of ClojureNet | MASES Group - ClojureNet ">
-      <meta name="description" content="API reference of the Clojure namespaces of ClojureNet.">
+      <meta name="title" content="APIs of NetClj | MASES Group - NetClj ">
+      <meta name="description" content="API reference of the Clojure namespaces of NetClj.">
       
       <link rel="icon" href="../images/favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/api/index.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/masesgroup/NetClj/blob/master/src/documentation/api/index.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -77,46 +77,46 @@
         </div>
 
         <article data-uid="">
-<h1 id="clojurenet-api">ClojureNet API</h1>
+<h1 id="netclj-api">NetClj API</h1>
 
 <h1 id="table-of-contents">Table of contents</h1>
 <ul>
-<li><a href="#clojurenet.clojurenet"><code>clojurenet.ClojureNet</code></a>  - Entry point of ClojureNet: initialization of JCOReflector, and so of JCOBridge.
+<li><a href="#netclj.netclj"><code>netclj.NetClj</code></a>  - Entry point of NetClj: initialization of JCOReflector, and so of JCOBridge.
 <ul>
-<li><a href="#clojurenet.clojurenet/init"><code>init</code></a> - Forwards the command line arguments to JCOReflector/init, which hands them to JCOBridge.</li>
+<li><a href="#netclj.netclj/init"><code>init</code></a> - Forwards the command line arguments to JCOReflector/init, which hands them to JCOBridge.</li>
 </ul>
 </li>
-<li><a href="#clojurenet.genericsupport"><code>clojurenet.GenericSupport</code></a>  - Clojure cannot declare <code>new List_1&lt;T&gt;() {}</code>: proxy and gen-class do not write the generic Signature attribute of the superclass, which is what JCOReflector reads to learn the type arguments.
+<li><a href="#netclj.genericsupport"><code>netclj.GenericSupport</code></a>  - Clojure cannot declare <code>new List_1&lt;T&gt;() {}</code>: proxy and gen-class do not write the generic Signature attribute of the superclass, which is what JCOReflector reads to learn the type arguments.
 <ul>
-<li><a href="#clojurenet.genericsupport/new-generic"><code>new-generic</code></a> - Creates an instance of an anonymous-like subclass of super parameterized with type-args (a vector of classes).</li>
+<li><a href="#netclj.genericsupport/new-generic"><code>new-generic</code></a> - Creates an instance of an anonymous-like subclass of super parameterized with type-args (a vector of classes).</li>
 </ul>
 </li>
 </ul>
 <hr>
-<h1 id="clojurenetclojurenet"><a name="clojurenet.clojurenet">clojurenet.ClojureNet</a></h1>
-<p>Entry point of ClojureNet: initialization of JCOReflector, and so of JCOBridge.</p>
-<p><a href="#clojurenet.clojurenet/init"><code>init</code></a> is called by the main function of the application before the first use of a reflected
+<h1 id="netcljnetclj"><a name="netclj.netclj">netclj.NetClj</a></h1>
+<p>Entry point of NetClj: initialization of JCOReflector, and so of JCOBridge.</p>
+<p><a href="#netclj.netclj/init"><code>init</code></a> is called by the main function of the application before the first use of a reflected
 class. The runtime must have been extracted and JCOBridge.jar must be in the classpath (see the
 documentation). The namespace works with every JCOReflector runtime (net462, net10.0, net11.0):
 the JCOReflector class has the same name in all of them.</p>
-<h2 id="init"><a name="clojurenet.clojurenet/init"><code>init</code></a></h2>
+<h2 id="init"><a name="netclj.netclj/init"><code>init</code></a></h2>
 <pre><code class="lang-clojure">(init)
 (init args)
 </code></pre>
 <p>Function.</p>
 <p>Forwards the command line arguments to JCOReflector/init, which hands them to JCOBridge.
 <code>args</code> is a sequence of strings (the <code>&amp; args</code> of -main, possibly nil).</p>
-<p><sub><a href="https://github.com/masesgroup/ClojureNet/blob/b17562233bec764879b5b909d2d886d4ff1f687cd0e8b1cf21c8a6fa750c2495/src/jvm/clojure/clojurenet/ClojureNet.clj#L32-L38">Source</a></sub></p>
+<p><sub><a href="https://github.com/masesgroup/NetClj/blob/b17562233bec764879b5b909d2d886d4ff1f687cd0e8b1cf21c8a6fa750c2495/src/jvm/clojure/netclj/NetClj.clj#L32-L38">Source</a></sub></p>
 <hr>
-<h1 id="clojurenetgenericsupport"><a name="clojurenet.genericsupport">clojurenet.GenericSupport</a></h1>
+<h1 id="netcljgenericsupport"><a name="netclj.genericsupport">netclj.GenericSupport</a></h1>
 <p>Clojure cannot declare <code>new List_1&lt;T&gt;() {}</code>: proxy and gen-class do not write the generic
 Signature attribute of the superclass, which is what JCOReflector reads to learn the type
 arguments. This namespace generates, at runtime, the same kind of class javac produces for
 an anonymous generic subclass: a public no-arg subclass whose Signature is
 Super&lt;TypeArg1, ...&gt;. Methods named in <code>impls</code> are overridden and forwarded to Clojure fns.</p>
-<p>Entry point: <a href="#clojurenet.genericsupport/new-generic"><code>new-generic</code></a>. The namespace does not depend on any JCOReflector runtime
+<p>Entry point: <a href="#netclj.genericsupport/new-generic"><code>new-generic</code></a>. The namespace does not depend on any JCOReflector runtime
 (net462, net10.0, net11.0): it only needs the JVM and the ASM bundled with Clojure.</p>
-<h2 id="new-generic"><a name="clojurenet.genericsupport/new-generic"><code>new-generic</code></a></h2>
+<h2 id="new-generic"><a name="netclj.genericsupport/new-generic"><code>new-generic</code></a></h2>
 <pre><code class="lang-clojure">(new-generic super type-args)
 (new-generic super type-args impls)
 </code></pre>
@@ -124,12 +124,12 @@ Super&lt;TypeArg1, ...&gt;. Methods named in <code>impls</code> are overridden a
 <p>Creates an instance of an anonymous-like subclass of super parameterized with type-args
 (a vector of classes). impls maps a method name to the fn that implements it, e.g.
 {&quot;Invoke&quot; (fn [x y] 0)}; the fn receives the (boxed) arguments of the method.</p>
-<p><sub><a href="https://github.com/masesgroup/ClojureNet/blob/b17562233bec764879b5b909d2d886d4ff1f687cd0e8b1cf21c8a6fa750c2495/src/jvm/clojure/clojurenet/GenericSupport.clj#L182-L192">Source</a></sub></p>
+<p><sub><a href="https://github.com/masesgroup/NetClj/blob/b17562233bec764879b5b909d2d886d4ff1f687cd0e8b1cf21c8a6fa750c2495/src/jvm/clojure/netclj/GenericSupport.clj#L182-L192">Source</a></sub></p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/masesgroup/ClojureNet/blob/master/src/documentation/api/index.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/masesgroup/NetClj/blob/master/src/documentation/api/index.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

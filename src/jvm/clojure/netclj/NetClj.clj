@@ -20,8 +20,8 @@
 ;;  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ;;  SOFTWARE.
 
-(ns clojurenet.ClojureNet
-  "Entry point of ClojureNet: initialization of JCOReflector, and so of JCOBridge.
+(ns netclj.NetClj
+  "Entry point of NetClj: initialization of JCOReflector, and so of JCOBridge.
 
   `init` is called by the main function of the application before the first use of a reflected
   class. The runtime must have been prepared (JCOReflector -preparedefaultrt) and JCOBridge.jar must

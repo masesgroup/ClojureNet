@@ -57,7 +57,7 @@ on:
     - cron: "0 4 * * 6"
 
 env:
-  JCOBRIDGE_SCOPEDON: ClojureNet|1.0.0
+  JCOBRIDGE_SCOPEDON: NetClj|1.0.0
   JCOBRIDGE_LicensePath: ${{ secrets.JCOBRIDGE_ENCODED_2_6_10 }}
 
 jobs:

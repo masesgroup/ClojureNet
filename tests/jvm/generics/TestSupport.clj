@@ -22,7 +22,7 @@
 
 (ns generics.TestSupport
   "Assertions shared by the generics tests. They inspect, through the JVM reflection API,
-  the generic Signature of the classes produced by clojurenet.GenericSupport/new-generic."
+  the generic Signature of the classes produced by netclj.GenericSupport/new-generic."
   (:import [java.lang.reflect ParameterizedType TypeVariable]))
 
 (defn assert-closed [tp raw argument]

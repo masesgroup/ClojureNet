@@ -1,5 +1,5 @@
 (ns build
-  "Packaging of the ClojureNet jars. One jar per supported .NET runtime:
+  "Packaging of the NetClj jars. One jar per supported .NET runtime:
    the Clojure sources are identical, only the JCOReflector dependency changes.
    pom/pom.xml is the reference POM: generate-poms derives from it one pom_<framework>.xml per
    framework (temporary, git-ignored), used by package-jars and by the deploy.
@@ -75,7 +75,7 @@
     (b/delete {:path javadoc-dir})
     (.mkdirs (java.io.File. javadoc-dir))
     (spit (str javadoc-dir "/README.txt")
-          "API documentation: https://github.com/masesgroup/ClojureNet\n")
+          "API documentation: https://github.com/masesgroup/NetClj\n")
     (b/jar {:class-dir javadoc-dir :jar-file javadoc-jar})))
 
 (defn- pom-property

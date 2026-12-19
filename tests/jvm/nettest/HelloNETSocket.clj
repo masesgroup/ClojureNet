@@ -24,7 +24,7 @@
   (:gen-class)
   (:require [nettest.HelloNETSocketClient :as client]
             [nettest.HelloNETSocketServer :as server]
-            [clojurenet.ClojureNet :as cljnet])
+            [netclj.NetClj :as cljnet])
   (:import [system Console Environment]
            [system.threading ThreadStart]))
 

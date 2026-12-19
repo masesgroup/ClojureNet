@@ -2,15 +2,15 @@
   href: articles/
 - name: API Documentation
   href: api/index.md
-- name: ClojureNet repository
+- name: NetClj repository
   dropdown: true
   items:
   - name: Browse
-    href: https://github.com/masesgroup/ClojureNet
+    href: https://github.com/masesgroup/NetClj
   - name: Releases
-    href: https://github.com/masesgroup/ClojureNet/releases/
+    href: https://github.com/masesgroup/NetClj/releases/
   - name: Issues
-    href: https://github.com/masesgroup/ClojureNet/issues/
+    href: https://github.com/masesgroup/NetClj/issues/
 - name: Professional support
   href: articles/support.md
 - name: Open source projects
