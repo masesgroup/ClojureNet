@@ -281,8 +281,7 @@ jobs:
           $allNamespaces = $srcNamespaces + $testNamespaces
           Write-Host "AOT Compiling: $($allNamespaces -join ' ')"
 
-          # JCOReflector 2.0.0.0 extracts the embedded runtime (JCOBridge.jar and the native libraries) with initRT: the call
-          # ends with an error, because JCOBridge.jar is not in the classpath yet, but the files are already extracted
+          # the runtime embedded in the JCOReflector jar is extracted into ./runtime (JCOBridge.jar and the native libraries)
           $cpBase = $null
           foreach ($i in 1..4) {
             $cpBase = clj -T:build classpath :framework '"${{ matrix.framework }}"'
@@ -290,10 +289,9 @@ jobs:
             Start-Sleep -Seconds (20 * $i)
           }
           if ($LASTEXITCODE -ne 0 -or -not $cpBase) { throw "Unable to resolve the classpath" }
-          New-Item -ItemType Directory -Force runtime | Out-Null
-          java -cp $cpBase clojure.main -e "(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))"
-          $rtDir = (Resolve-Path runtime).Path
-          if (-not (Test-Path (Join-Path $rtDir 'JCOBridge.jar'))) { throw "Runtime not extracted into $rtDir" }
+          $jcoreflector = ($cpBase -split ';' | Where-Object { $_ -match 'jcoreflector_' } | Select-Object -First 1)
+          $rtDir = (& java -cp $jcoreflector org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $rtDir) { throw "Failed JCOReflector -preparedefaultrt (exit=$LASTEXITCODE, output='$rtDir')" }
           $cp = "$cpBase;$testRoot;$(Join-Path $rtDir 'JCOBridge.jar')"
           java -cp "$cp;target/test-classes" "-Dclojure.compile.path=target/test-classes" clojure.lang.Compile @allNamespaces
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -387,18 +385,16 @@ jobs:
           mapfile -t TEST_NS < <(cd ../../tests/jvm && find . -name '*.clj' | ns_of)
           echo "AOT Compiling: ${SRC_NS[*]} ${TEST_NS[*]}"
 
-          # JCOReflector 2.0.0.0 extracts the embedded runtime (JCOBridge.jar and the native libraries) with initRT: the call
-          # ends with an error, because JCOBridge.jar is not in the classpath yet, but the files are already extracted
+          # the runtime embedded in the JCOReflector jar is extracted into ./runtime (JCOBridge.jar and the native libraries)
           BASE_CP=""
           for i in 1 2 3 4; do
             BASE_CP="$(clojure -T:build classpath :framework '"${{ matrix.framework }}"')" && break
             if [ "$i" -eq 4 ]; then exit 1; fi
             echo "Attempt $i failed: waiting before the next one"; sleep $((i * 20))
           done
-          mkdir -p runtime
-          java -cp "$BASE_CP" clojure.main -e "(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))"
-          RT_DIR="$PWD/runtime"
-          if [ ! -f "$RT_DIR/JCOBridge.jar" ]; then echo "Runtime not extracted into $RT_DIR"; exit 1; fi
+          JCOREFLECTOR_JAR="$(echo "$BASE_CP" | tr ':' '\n' | grep -m1 'jcoreflector_')"
+          RT_DIR="$(java -cp "$JCOREFLECTOR_JAR" org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt)"
+          if [ -z "$RT_DIR" ]; then echo "Failed JCOReflector -preparedefaultrt"; exit 1; fi
           CP="$BASE_CP:$(cd ../../tests/jvm && pwd):$RT_DIR/JCOBridge.jar"
           java -cp "$CP:$PWD/target/test-classes" -Dclojure.compile.path="$PWD/target/test-classes" clojure.lang.Compile "${SRC_NS[@]}" "${TEST_NS[@]}"
 
@@ -488,18 +484,16 @@ jobs:
           while IFS= read -r ns || [ -n "$ns" ]; do TEST_NS+=("$ns"); done < <(cd ../../tests/jvm && find . -name '*.clj' | ns_of)
           echo "AOT Compiling: ${SRC_NS[*]} ${TEST_NS[*]}"
 
-          # JCOReflector 2.0.0.0 extracts the embedded runtime (JCOBridge.jar and the native libraries) with initRT: the call
-          # ends with an error, because JCOBridge.jar is not in the classpath yet, but the files are already extracted
+          # the runtime embedded in the JCOReflector jar is extracted into ./runtime (JCOBridge.jar and the native libraries)
           BASE_CP=""
           for i in 1 2 3 4; do
             BASE_CP="$(clojure -T:build classpath :framework '"${{ matrix.framework }}"')" && break
             if [ "$i" -eq 4 ]; then exit 1; fi
             echo "Attempt $i failed: waiting before the next one"; sleep $((i * 20))
           done
-          mkdir -p runtime
-          java -cp "$BASE_CP" clojure.main -e "(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))"
-          RT_DIR="$PWD/runtime"
-          if [ ! -f "$RT_DIR/JCOBridge.jar" ]; then echo "Runtime not extracted into $RT_DIR"; exit 1; fi
+          JCOREFLECTOR_JAR="$(echo "$BASE_CP" | tr ':' '\n' | grep -m1 'jcoreflector_')"
+          RT_DIR="$(java -cp "$JCOREFLECTOR_JAR" org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt)"
+          if [ -z "$RT_DIR" ]; then echo "Failed JCOReflector -preparedefaultrt"; exit 1; fi
           CP="$BASE_CP:$(cd ../../tests/jvm && pwd):$RT_DIR/JCOBridge.jar"
           java -cp "$CP:$PWD/target/test-classes" -Dclojure.compile.path="$PWD/target/test-classes" clojure.lang.Compile "${SRC_NS[@]}" "${TEST_NS[@]}"
 

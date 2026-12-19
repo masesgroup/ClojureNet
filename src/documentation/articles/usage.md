@@ -68,27 +68,29 @@ The main function of the application passes its command-line arguments to JCORef
 
 Once the runtime files are available (see below), no other initialization is needed. JCOReflector starts everything the first time a reflected class is used: at that moment it initializes JCOBridge, which loads the CLR in the same process, and then serves every following request.
 
-`netclj.NetClj/init` forwards the arguments to `JCOReflector.init` (calling it directly is equivalent), which starts by storing the command-line arguments of the application, as `setCommandLineArgs` does, and interprets the options of JCOReflector it knows. The arguments are handed to JCOBridge when the runtime initializes, so the call must come before the first use of a reflected class; once the runtime is initialized, the call is silently ignored. The call is optional: without it JCOBridge receives no arguments. The other settings of JCOReflector are described in [Using JCOReflector](https://jcoreflector.masesgroup.com/articles/usage.html).
+`netclj.NetClj/init` forwards the arguments to `JCOReflector.init` (calling it directly is equivalent), which stores the command-line arguments, handed to JCOBridge when the runtime initializes, and interprets the options it knows (`-debug`, `-logging`, `-logfilename`, `-instancebyassembly`, `-path`, `-scopedon`, `-scopedonversion` and the `-prepare...` ones). The call must come before the first use of a reflected class. The options are described in [Using JCOReflector](https://jcoreflector.masesgroup.com/articles/usage.html).
 
 ## Preparing the runtime
 
-The JCOBridge runtime is embedded in the JCOReflector jar as a set of files (`JCOBridge.jar`, the native libraries, ...) that the JVM cannot load from the classpath. They must be extracted to a folder, and `JCOBridge.jar` must be in the classpath when the application starts, with the native libraries next to it. This is done in two steps.
+The JCOBridge runtime is embedded in the JCOReflector jar as a set of files (`JCOBridge.jar`, the native libraries, ...) that the JVM cannot load from the classpath. They must be extracted to a folder, and `JCOBridge.jar` must be in the classpath when the application starts. This is done in two steps.
 
-### Step 1: extract the runtime
+> [!NOTE]
+> The `-prepare...` options are available from JCOReflector 2.0.1.0. They are described in the [JCOReflector documentation](https://jcoreflector.masesgroup.com/articles/usage.html).
 
-Run it once, from the folder of the project, with the classpath of the project (the folder must exist):
+### Step 1: prepare the runtime
+
+Run it once, with the JCOReflector jar of the project only:
 
 ```bash
-mkdir -p runtime
-java -cp "$(clojure -Spath)" clojure.main -e "(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))"
+java -cp "$(clojure -Spath | tr ':' '\n' | grep -m1 jcoreflector_)" org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt
 ```
 
 ```powershell
-New-Item -ItemType Directory -Force runtime | Out-Null
-java -cp (clj -Spath) clojure.main -e "(try (org.mases.jcobridge.netreflection.JCOReflector/initRT (str 'runtime)) (catch Throwable _ nil))"
+$jar = ((clj -Spath) -split ';' | Where-Object { $_ -match 'jcoreflector_' } | Select-Object -First 1)
+java -cp $jar org.mases.jcobridge.netreflection.JCOReflector -preparedefaultrt
 ```
 
-`initRT` extracts the runtime into the folder and then initializes JCOBridge, which is not in the classpath yet: the call ends with an error, which the code above ignores, but the files are already extracted. Check that the `runtime` folder contains `JCOBridge.jar` and the native libraries. The step can be repeated: it extracts the runtime again.
+The command extracts the runtime into the `runtime` folder of the working directory, prints the absolute path of the folder (and nothing else) and exits. The exit code is 0 only if the runtime is ready. The preparation can be repeated: if the folder already contains the runtime of the same JCOReflector artifact nothing is written.
 
 ### Step 2: run the application
 
@@ -98,13 +100,13 @@ Add `runtime/JCOBridge.jar` to the classpath, for example with an alias of the `
 {:aliases {:runtime {:extra-paths ["runtime/JCOBridge.jar"]}}}
 ```
 
-and start the application:
+and start the application with `-preparedefaultrtandrun`, which `init` hands to JCOReflector: it checks that the runtime of the `runtime` folder is ready and goes on with the initialization.
 
 ```bash
-clojure -M:runtime -m my.main
+clojure -M:runtime -m my.main -preparedefaultrtandrun
 ```
 
-Any other way to put `runtime/JCOBridge.jar` in the classpath works as well, for example `clojure -Scp "$(clojure -Spath):runtime/JCOBridge.jar" -M -m my.main`.
+Any other way to put `runtime/JCOBridge.jar` in the classpath works as well, for example `clojure -Scp "$(clojure -Spath):runtime/JCOBridge.jar" -M -m my.main -preparedefaultrtandrun`.
 
 > [!NOTE]
 > Add `runtime/` and `JCOReflector.log` to the files ignored by the version control: the second one is the log file that JCOReflector creates in the working directory.

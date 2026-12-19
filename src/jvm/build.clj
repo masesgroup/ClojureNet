@@ -4,7 +4,8 @@
    pom/pom.xml is the reference POM: generate-poms derives from it one pom_<framework>.xml per
    framework (temporary, git-ignored), used by package-jars and by the deploy.
    Usage: clj -T:build generate-poms :framework '\"net10.0\"'   (no :framework: all of them)
-          clj -T:build package-jars :framework '\"net10.0\"'"
+          clj -T:build package-jars :framework '\"net10.0\"'
+          clj -T:build sync-deps   (versions of deps.edn equal to the ones of pom/pom.xml)"
   (:require [clojure.string :as str]
             [clojure.tools.build.api :as b]
             [clojure.xml :as xml]))
@@ -93,13 +94,15 @@
   "Prints the classpath of the project for a framework, like clojure -Spath -M:<framework>, with the
    JCOReflector version taken from the environment variable JCOREFLECTOR_VERSION if it is not empty,
    otherwise from the property jcoreflector.version of the reference pom/pom.xml: it is the place
-   where the version is changed (Dependabot). The snapshot repository is always available, to test a SNAPSHOT.
+   where the version is changed (Dependabot). The version of Clojure is the property clojure.version of
+   the same pom, so deps.edn does not need to follow it. The snapshot repository is always available.
    Usage: clojure -T:build classpath :framework '\"net10.0\"'"
   [{:keys [framework]}]
   (let [from-env (System/getenv "JCOREFLECTOR_VERSION")
         version  (if (seq from-env)
                    from-env
                    (pom-property base-pom :jcoreflector.version))
+        clj-ver  (pom-property base-pom :clojure.version)
         lib      (symbol "com.masesgroup" (str "jcoreflector_" framework))]
     (when-not version
       (throw (ex-info "JCOReflector version not found" {:framework framework})))
@@ -107,6 +110,39 @@
                  {:project "deps.edn"
                   :aliases [(keyword framework) :jcoreflector-version]
                   :extra   {:mvn/repos {"central-snapshots" {:url "https://central.sonatype.com/repository/maven-snapshots/"}}
-                            :aliases   {:jcoreflector-version {:override-deps {lib {:mvn/version version}}}}}})]
-      (binding [*out* *err*] (println "JCOReflector version:" version))
+                            :aliases   {:jcoreflector-version
+                                        {:override-deps (cond-> {lib {:mvn/version version}}
+                                                          clj-ver (assoc 'org.clojure/clojure {:mvn/version clj-ver}))}}}})]
+      (binding [*out* *err*] (println "JCOReflector version:" version "- Clojure version:" clj-ver))
       (println (str/join java.io.File/pathSeparator (:classpath-roots basis))))))
+
+(defn- aligned-deps
+  "Text of deps.edn with the versions of Clojure and of JCOReflector equal to the ones of the reference pom.
+   deps.edn is data and cannot use the properties: the aliases are only for the REPL."
+  [text]
+  (let [clj (pom-property base-pom :clojure.version)
+        jco (pom-property base-pom :jcoreflector.version)
+        q   #(java.util.regex.Matcher/quoteReplacement %)]
+    (when-not (and clj jco)
+      (throw (ex-info "Versions not found in the reference pom" {:clojure clj :jcoreflector jco})))
+    (-> text
+        (str/replace #"(org\.clojure/clojure \{:mvn/version \")[^\"]*(\")" (str "$1" (q clj) "$2"))
+        (str/replace #"(com\.masesgroup/jcoreflector_[\w.]+ \{:mvn/version \")[^\"]*(\")" (str "$1" (q jco) "$2")))))
+
+(defn sync-deps
+  "Aligns the versions of Clojure and of JCOReflector in deps.edn with the properties clojure.version and
+   jcoreflector.version of the reference pom/pom.xml. Usage: clojure -T:build sync-deps"
+  [_]
+  (let [text    (slurp "deps.edn" :encoding "UTF-8")
+        aligned (aligned-deps text)]
+    (if (= text aligned)
+      (println "deps.edn is already aligned with pom/pom.xml")
+      (do (spit "deps.edn" aligned :encoding "UTF-8")
+          (println "deps.edn aligned with pom/pom.xml")))))
+
+(defn check-deps
+  "Fails if deps.edn is not aligned with the reference pom/pom.xml. Usage: clojure -T:build check-deps"
+  [_]
+  (when (not= (slurp "deps.edn" :encoding "UTF-8") (aligned-deps (slurp "deps.edn" :encoding "UTF-8")))
+    (throw (ex-info "deps.edn is not aligned with pom/pom.xml: run clojure -T:build sync-deps" {})))
+  (println "deps.edn is aligned with pom/pom.xml"))
