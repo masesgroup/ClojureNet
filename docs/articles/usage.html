@@ -123,10 +123,10 @@
 </tbody>
 </table>
 <p>With the Clojure CLI, add the dependency for the flavor you want to use to <code>deps.edn</code>:</p>
-<pre><code class="lang-clojure">{:deps {com.masesgroup/netclj_net10.0 {:mvn/version &quot;0.1.0&quot;}}}
+<pre><code class="lang-clojure">{:deps {com.masesgroup/netclj_net10.0 {:mvn/version &quot;0.1.0.0&quot;}}}
 </code></pre>
 <p>and with Leiningen:</p>
-<pre><code class="lang-clojure">[com.masesgroup/netclj_net10.0 &quot;0.1.0&quot;]
+<pre><code class="lang-clojure">[com.masesgroup/netclj_net10.0 &quot;0.1.0.0&quot;]
 </code></pre>
 <p>To work with another framework, change only the artifact id. The Clojure code does not change, as long as the classes it uses exist in the framework you selected.</p>
 <div class="NOTE">
@@ -142,7 +142,7 @@
 <h3 id="using-the-latest-changes-snapshots">Using the latest changes (snapshots)</h3>
 <p>The snapshots of the artifacts are published before each release: use the <code>-SNAPSHOT</code> version of the artifact and add the snapshot repository to the project. Snapshots are not published on Maven Central.</p>
 <pre><code class="lang-clojure">{:mvn/repos {&quot;central-snapshots&quot; {:url &quot;https://central.sonatype.com/repository/maven-snapshots/&quot;}}
- :deps {com.masesgroup/netclj_net10.0 {:mvn/version &quot;0.1.0-SNAPSHOT&quot;}}}
+ :deps {com.masesgroup/netclj_net10.0 {:mvn/version &quot;0.1.0.0-SNAPSHOT&quot;}}}
 </code></pre>
 <div class="WARNING">
 <h5>Warning</h5>
