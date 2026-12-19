@@ -14,7 +14,7 @@
 
 	<groupId>com.masesgroup</groupId>
 	<artifactId>netclj_POM_FRAMEWORK_PLACEHOLDER</artifactId>
-	<version>0.1.0.0</version>
+	<version>0.2.0.0</version>
 	<packaging>jar</packaging>
 
 	<name>NetClj (POM_FRAMEWORK_NAME_PLACEHOLDER)</name>
